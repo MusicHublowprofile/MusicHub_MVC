@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using MusicHub_MVC.Data;
 using DotNetEnv;
+using Microsoft.AspNetCore.Identity;
+using MusicHub_MVC.Models;
 
 Env.Load();
 
@@ -8,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 // Configura a conexão com o banco de dados.
 builder.Services.AddDbContext<AppDbContext>(options =>

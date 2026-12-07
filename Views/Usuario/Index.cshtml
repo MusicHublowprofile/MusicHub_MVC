@@ -1,0 +1,90 @@
+@model IEnumerable<MusicHub_MVC.Models.Usuario>
+@{
+    ViewData["Title"] = "Usuários";
+    string? busca = ViewBag.Busca;
+    string? perfil = ViewBag.TipoUsuario;
+    bool? excluido = ViewBag.Excluido;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/usuarios.css" asp-append-version="true" />
+}
+<div class="mu-page">
+    <partial name="_MenuUsuarios" />
+    <main class="mu-main">
+        <p class="mu-breadcrumb">Administração / Usuários</p>
+        <header class="mu-heading">
+            <div><h1>Usuários</h1><p>Gerencie as contas cadastradas no MusicHub.</p></div>
+            <a class="mu-button mu-primary" asp-action="Cadastrar">+ Novo usuário</a>
+        </header>
+        @if (TempData["Sucesso"] is string sucesso)
+        {
+            <p class="mu-message mu-success" role="status">@sucesso</p>
+        }
+        @if (TempData["Erro"] is string erro)
+        {
+            <p class="mu-message mu-error" role="alert">@erro</p>
+        }
+        <section class="mu-stats" aria-label="Resumo geral, incluindo excluídos">
+            <article><p>Total de usuários</p><strong>@ViewBag.Total</strong></article>
+            <article><p>Administradores</p><strong>@ViewBag.Administradores</strong></article>
+            <article><p>Clientes</p><strong>@ViewBag.Clientes</strong></article>
+        </section>
+        <p class="mu-muted mu-small">Os indicadores incluem contas ativas e excluídas.</p>
+        <section class="mu-panel">
+            <h2>Contas cadastradas</h2>
+            <form class="mu-filters" asp-action="Index" method="get">
+                <div class="mu-field"><label for="busca">Pesquisar</label><input id="busca" name="busca" value="@busca" placeholder="Nome ou e-mail" /></div>
+                <div class="mu-field"><label for="tipoUsuario">Perfil</label><select id="tipoUsuario" name="tipoUsuario">
+                    <option value="">Todos</option>
+                    <option value="Administrador" selected="@(perfil == "Administrador")">Administrador</option>
+                    <option value="Cliente" selected="@(perfil == "Cliente")">Cliente</option>
+                </select></div>
+                <div class="mu-field"><label for="excluido">Status</label><select id="excluido" name="excluido">
+                    <option value="">Todos</option>
+                    <option value="false" selected="@(excluido == false)">Ativo</option>
+                    <option value="true" selected="@(excluido == true)">Excluído</option>
+                </select></div>
+                <div class="mu-filter-actions"><button type="submit" class="mu-button mu-primary">Filtrar</button><a class="mu-button mu-secondary" asp-action="Index">Limpar</a></div>
+            </form>
+            <div class="mu-table-scroll">
+                <table class="mu-table">
+                    <thead><tr><th>Usuário</th><th>Perfil</th><th>Status</th><th>Cadastro</th><th>Ações</th></tr></thead>
+                    <tbody>
+                    @foreach (var usuario in Model)
+                    {
+                        string tipo = usuario.Administrador != null && usuario.Cliente == null ? "Administrador" : usuario.Cliente != null && usuario.Administrador == null ? "Cliente" : "Inconsistente";
+                        <tr>
+                            <td><div class="mu-person">
+                                @if (!string.IsNullOrWhiteSpace(usuario.CaminhoFoto))
+                                { <img class="mu-avatar" src="@Url.Content(usuario.CaminhoFoto)" alt="" loading="lazy" /> }
+                                else
+                                { <span class="mu-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(usuario.Nome) ? "?" : usuario.Nome.Trim()[0].ToString().ToUpperInvariant())</span> }
+                                <div><strong>@usuario.Nome</strong><small>@usuario.Email</small></div>
+                            </div></td>
+                            <td>@tipo</td>
+                            <td><span class="mu-status @(usuario.Excluido ? "mu-inactive" : "mu-active-status")">@(usuario.Excluido ? "Excluído" : "Ativo")</span></td>
+                            <td>@usuario.DataCadastro.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                @if (!usuario.Excluido)
+                                {
+                                    <div class="mu-row-actions">
+                                        @if (tipo != "Inconsistente")
+                                        { <a asp-action="Editar" asp-route-id="@usuario.IdUsuario" class="mu-edit">Editar</a> }
+                                        <form asp-action="Excluir" asp-route-id="@usuario.IdUsuario" method="post" data-confirm="Deseja excluir esta conta? O usuário não poderá mais entrar.">
+                                            <button type="submit" class="mu-delete">Excluir</button>
+                                        </form>
+                                    </div>
+                                }
+                                else { <span class="mu-muted">—</span> }
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    { <tr><td colspan="5" class="mu-empty">Nenhum usuário encontrado.</td></tr> }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
+@section Scripts { <script src="~/js/usuarios.js" asp-append-version="true"></script> }

@@ -1,0 +1,40 @@
+@model MusicHub_MVC.ViewModels.CadastrarUsuarioViewModel
+@{ ViewData["Title"] = "Cadastrar usuário"; }
+@section Styles { <link rel="stylesheet" href="~/css/usuarios.css" asp-append-version="true" /> }
+<div class="mu-page">
+    <partial name="_MenuUsuarios" />
+    <main class="mu-main">
+        <a class="mu-back" asp-action="Index">← Voltar para usuários</a>
+        <header class="mu-heading"><div><h1>Cadastrar usuário</h1><p>Crie uma nova conta na plataforma.</p></div></header>
+        <section class="mu-panel mu-form-panel">
+            <form asp-action="Cadastrar" method="post" enctype="multipart/form-data" class="mu-form">
+                <div class="mu-photo-field">
+                    <label for="Foto" class="mu-photo-control">
+                        <span data-photo-placeholder class="mu-photo-placeholder">+</span>
+                        <img data-photo-preview class="mu-photo-preview" alt="Prévia da foto" hidden />
+                    </label>
+                    <label asp-for="Foto">Adicionar foto</label>
+                    <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp" data-photo-input />
+                    <small>JPG, PNG ou WebP. Até 5 MB.</small>
+                    <span asp-validation-for="Foto" class="mu-validation"></span>
+                </div>
+                <div class="mu-form-content">
+                    <h2>Informações pessoais</h2>
+                    <div asp-validation-summary="ModelOnly" class="mu-validation" role="alert"></div>
+                    <div class="mu-form-grid">
+                        <div class="mu-field mu-full"><label asp-for="Nome">Nome completo *</label><input asp-for="Nome" maxlength="100" required placeholder="Digite o nome completo" /><span asp-validation-for="Nome" class="mu-validation"></span></div>
+                        <div class="mu-field"><label asp-for="NomeExibicao">Nome de exibição</label><input asp-for="NomeExibicao" maxlength="100" placeholder="Como será chamado" /><span asp-validation-for="NomeExibicao" class="mu-validation"></span></div>
+                        <div class="mu-field"><label asp-for="Email">E-mail *</label><input asp-for="Email" type="email" maxlength="150" required placeholder="usuario@email.com" /><span asp-validation-for="Email" class="mu-validation"></span></div>
+                        <div class="mu-field"><label asp-for="Senha">Senha *</label><input asp-for="Senha" type="password" autocomplete="new-password" required minlength="6" maxlength="100" placeholder="Mínimo de 6 caracteres" /><span asp-validation-for="Senha" class="mu-validation"></span></div>
+                        <div class="mu-field"><label asp-for="TipoUsuario">Perfil *</label><select asp-for="TipoUsuario" required data-profile><option value="">Selecione</option><option value="Cliente">Cliente</option><option value="Administrador">Administrador</option></select><span asp-validation-for="TipoUsuario" class="mu-validation"></span></div>
+                        <div class="mu-field" data-client-field><label asp-for="Celular">Celular</label><input asp-for="Celular" type="tel" maxlength="20" placeholder="(11) 99999-9999" /><span asp-validation-for="Celular" class="mu-validation"></span></div>
+                        <div class="mu-field" data-client-field><label asp-for="DataNascimento">Data de nascimento</label><input asp-for="DataNascimento" type="date" asp-format="{0:yyyy-MM-dd}" max="@(DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd"))" /><span asp-validation-for="DataNascimento" class="mu-validation"></span></div>
+                    </div>
+                    <p class="mu-muted mu-small">* Campos obrigatórios. Nome de administrador: até 50 caracteres.</p>
+                    <div class="mu-form-actions"><a class="mu-button mu-secondary" asp-action="Index">Cancelar</a><button class="mu-button mu-primary" type="submit">Cadastrar</button></div>
+                </div>
+            </form>
+        </section>
+    </main>
+</div>
+@section Scripts { <script src="~/js/usuarios.js" asp-append-version="true"></script> }
