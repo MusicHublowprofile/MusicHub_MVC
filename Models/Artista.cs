@@ -7,6 +7,8 @@ public partial class Artista
 {
     public int IdArtista { get; set; }
 
+    public string? CaminhoImagem { get; set; }
+
     public string Nome { get; set; } = null!;
 
     public int OuvindoAgora { get; set; }
