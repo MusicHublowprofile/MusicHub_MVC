@@ -72,6 +72,10 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdArtista).HasName("PK__Artista__0A2C1925918F2597");
 
+            entity.Property(e => e.CaminhoImagem)
+            .HasMaxLength(255)
+            .IsUnicode(false);
+
             entity.Property(e => e.Discografia)
                 .HasMaxLength(1000)
                 .IsUnicode(false);
