@@ -49,7 +49,7 @@ body{
     color: var(--gelo-branco);
 }
 
-/* Cores de navegação, ações e estados das telas internas. */
+/* Cores de navegação, ações e estados das telas internas */
 .app {
     --fundo: var(--preto-profundo);
     --painel: var(--cinza-escuro);
@@ -290,7 +290,7 @@ body{
     width: 0;
     min-width: 0;
     border: 0;
-    padding: 4px 0 4px clamp(10px, 2.4cqw, 35px);
+    padding: 4px 5px 4px clamp(10px, 2.4cqw, 35px);
     background: transparent;
     color: inherit;
     font-size: clamp(14px, 1.7cqw, 23px);
