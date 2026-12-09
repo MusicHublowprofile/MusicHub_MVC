@@ -1,4 +1,4 @@
-/* Editar música | MusicHub */
+/* Cadastrar música | MusicHub */
 
 /* Rótulos, campos e seções de formulário. */
 .app .formulario { max-width: 840px; display: grid; gap: 19px; }
@@ -60,4 +60,23 @@
 @media (max-width: 530px) {
     .app .campos { grid-template-columns: minmax(0, 1fr); }
     .app .formulario { gap: 14px; }
+}
+
+.app .formulario .erro {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 14px;
+    margin-bottom: 2px;
+    border: 1px solid rgba(255, 80, 80, .25);
+    border-radius: 8px;
+    background: rgba(255, 80, 80, .08);
+}
+
+.app .formulario .erro ul {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.app .formulario .erro.validation-summary-valid {
+    display: none;
 }

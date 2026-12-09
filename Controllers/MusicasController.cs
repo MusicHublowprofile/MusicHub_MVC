@@ -18,23 +18,102 @@ namespace MusicHub_MVC.Controllers
             _environment = environment;
         }
 
-        public async Task<IActionResult> Index()
+
+        public async Task<IActionResult> Index(string? pesquisa)
         {
             var viewModel = new MusicasIndexViewModel();
 
-            viewModel.Musicas = await _context.Musica
+            var consulta = _context.Musica
                 .Include(m => m.IdArtistaNavigation)
                 .Include(m => m.IdAlbumNavigation)
                 .Include(m => m.Musica_Genero)
                     .ThenInclude(mg => mg.IdGeneroNavigation)
-                .ToListAsync();
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(pesquisa))
+            {
+                string termo = pesquisa.Trim().ToLower();
+
+                consulta = consulta.Where(m =>
+                    m.Nome.ToLower().Contains(termo));
+            }
+
+            viewModel.Musicas = await consulta.ToListAsync();
 
             viewModel.Generos = await _context.Genero
                 .OrderBy(g => g.Nome)
                 .ToListAsync();
 
+            ViewBag.Pesquisa = pesquisa;
+
             return View(viewModel);
         }
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AdicionarGenero(string nomeGenero)
+        {
+            if (string.IsNullOrWhiteSpace(nomeGenero))
+            {
+                TempData["ErroGenero"] = "Digite o nome do gênero.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            nomeGenero = nomeGenero.Trim();
+
+            bool generoExiste = await _context.Genero
+                .AnyAsync(g => g.Nome == nomeGenero);
+
+            if (generoExiste)
+            {
+                TempData["ErroGenero"] = "Esse gênero já está cadastrado.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var genero = new Genero
+            {
+                Nome = nomeGenero
+            };
+
+            _context.Genero.Add(genero);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SucessoGenero"] = "Gênero adicionado com sucesso!";
+
+            return RedirectToAction(nameof(Index));
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ExcluirGenero(int idGenero)
+        {
+            var genero = await _context.Genero
+                .FirstOrDefaultAsync(g => g.IdGenero == idGenero);
+
+            if (genero == null)
+            {
+                TempData["ErroGenero"] = "Gênero não encontrado.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var relacoes = await _context.Musica_Genero
+                .Where(mg => mg.IdGenero == idGenero)
+                .ToListAsync();
+
+            _context.Musica_Genero.RemoveRange(relacoes);
+            _context.Genero.Remove(genero);
+
+            await _context.SaveChangesAsync();
+
+            TempData["SucessoGenero"] = "Gênero excluído com sucesso!";
+
+            return RedirectToAction(nameof(Index));
+        }
+
 
         private async Task CarregarListas(CadastrarMusicaViewModel viewModel)
         {
@@ -174,6 +253,180 @@ namespace MusicHub_MVC.Controllers
             }
 
             await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Editar(int id)
+        {
+            var musica = await _context.Musica
+                .Include(m => m.Musica_Genero)
+                .FirstOrDefaultAsync(m => m.IdMusica == id);
+
+            if (musica == null)
+                return NotFound();
+
+            var viewModel = new CadastrarMusicaViewModel
+            {
+                IdMusica = musica.IdMusica,
+                Nome = musica.Nome,
+                IdArtista = musica.IdArtista,
+                IdAlbum = musica.IdAlbum,
+                Numero_faixa = musica.Numero_faixa,
+                Duracao_msc = musica.Duracao_msc,
+                Producao = musica.Producao,
+                Idioma = musica.Idioma,
+                CaminhoImagemAtual = musica.CaminhoImagem,
+                GenerosSelecionados = musica.Musica_Genero
+                    .Select(mg => mg.IdGenero)
+                    .ToArray()
+            };
+
+            await CarregarListas(viewModel);
+
+            return View(viewModel);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Editar(CadastrarMusicaViewModel viewModel)
+        {
+            viewModel.GenerosSelecionados ??= Array.Empty<int>();
+
+            var musica = await _context.Musica
+                .Include(m => m.Musica_Genero)
+                .FirstOrDefaultAsync(m => m.IdMusica == viewModel.IdMusica);
+
+            if (musica == null)
+                return NotFound();
+
+            bool artistaExiste = await _context.Artista
+                .AnyAsync(a => a.IdArtista == viewModel.IdArtista);
+
+            if (!artistaExiste)
+                ModelState.AddModelError("IdArtista", "Artista não encontrado.");
+
+            if (viewModel.IdAlbum.HasValue)
+            {
+                bool albumExiste = await _context.Album.AnyAsync(a =>
+                    a.IdAlbum == viewModel.IdAlbum &&
+                    a.IdArtista == viewModel.IdArtista);
+
+                if (!albumExiste)
+                    ModelState.AddModelError("IdAlbum", "Álbum inválido para o artista selecionado.");
+            }
+
+            var generosExistentes = await _context.Genero
+                .Where(g => viewModel.GenerosSelecionados.Contains(g.IdGenero))
+                .Select(g => g.IdGenero)
+                .ToListAsync();
+
+            if (generosExistentes.Count != viewModel.GenerosSelecionados.Distinct().Count())
+                ModelState.AddModelError("GenerosSelecionados", "Um ou mais gêneros não foram encontrados.");
+
+            string extensao = "";
+
+            if (viewModel.ArquivoImagem != null)
+            {
+                extensao = Path.GetExtension(viewModel.ArquivoImagem.FileName).ToLowerInvariant();
+
+                string[] extensoesPermitidas = { ".jpg", ".jpeg", ".png", ".webp" };
+
+                if (!extensoesPermitidas.Contains(extensao) ||
+                    !viewModel.ArquivoImagem.ContentType.StartsWith("image/") ||
+                    viewModel.ArquivoImagem.Length > 5 * 1024 * 1024)
+                {
+                    ModelState.AddModelError("ArquivoImagem", "Selecione uma imagem JPG, PNG ou WEBP de até 5 MB.");
+                }
+            }
+
+            if (!ModelState.IsValid)
+            {
+                viewModel.CaminhoImagemAtual = musica.CaminhoImagem;
+                await CarregarListas(viewModel);
+                return View(viewModel);
+            }
+
+            string? caminhoImagem = musica.CaminhoImagem;
+
+            if (viewModel.ArquivoImagem != null)
+            {
+                string pastaImagens = Path.Combine(_environment.WebRootPath, "imgs", "musicas");
+                Directory.CreateDirectory(pastaImagens);
+
+                string nomeArquivo = Guid.NewGuid().ToString() + extensao;
+                string caminhoCompleto = Path.Combine(pastaImagens, nomeArquivo);
+
+                using (var stream = new FileStream(caminhoCompleto, FileMode.Create))
+                {
+                    await viewModel.ArquivoImagem.CopyToAsync(stream);
+                }
+
+                caminhoImagem = "/imgs/musicas/" + nomeArquivo;
+            }
+
+            musica.Nome = viewModel.Nome;
+            musica.IdArtista = viewModel.IdArtista!.Value;
+            musica.IdAlbum = viewModel.IdAlbum;
+            musica.Numero_faixa = viewModel.Numero_faixa;
+            musica.Duracao_msc = viewModel.Duracao_msc;
+            musica.Producao = viewModel.Producao;
+            musica.Idioma = viewModel.Idioma;
+            musica.CaminhoImagem = caminhoImagem;
+
+            _context.Musica_Genero.RemoveRange(musica.Musica_Genero);
+
+            foreach (var idGenero in viewModel.GenerosSelecionados.Distinct())
+            {
+                _context.Musica_Genero.Add(new Musica_Genero
+                {
+                    IdMusica = musica.IdMusica,
+                    IdGenero = idGenero
+                });
+            }
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Excluir(int id)
+        {
+            var musica = await _context.Musica
+                .Include(m => m.Musica_Genero)
+                .FirstOrDefaultAsync(m => m.IdMusica == id);
+
+            if (musica == null)
+                return NotFound();
+
+            string? caminhoImagem = musica.CaminhoImagem;
+
+            _context.Musica_Genero.RemoveRange(musica.Musica_Genero);
+
+            _context.Musica.Remove(musica);
+
+            await _context.SaveChangesAsync();
+
+            if (!string.IsNullOrWhiteSpace(caminhoImagem))
+            {
+                string nomeArquivo = Path.GetFileName(caminhoImagem);
+                string caminhoCompleto = Path.Combine(
+                    _environment.WebRootPath,
+                    "imgs",
+                    "musicas",
+                    nomeArquivo
+                );
+
+                if (System.IO.File.Exists(caminhoCompleto))
+                {
+                    System.IO.File.Delete(caminhoCompleto);
+                }
+            }
+
+            TempData["SucessoMusica"] = "Música excluída com sucesso!";
 
             return RedirectToAction(nameof(Index));
         }

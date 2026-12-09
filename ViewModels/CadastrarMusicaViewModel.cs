@@ -15,6 +15,10 @@ namespace MusicHub_MVC.ViewModels
         [Range(1, int.MaxValue, ErrorMessage = "Selecione um artista válido.")]
         public int? IdArtista { get; set; }
 
+        public int IdMusica { get; set; }
+
+        public string? CaminhoImagemAtual { get; set; }
+        
         public int? IdAlbum { get; set; }
 
         public int? Numero_faixa { get; set; }
@@ -36,5 +40,6 @@ namespace MusicHub_MVC.ViewModels
         public List<Album> Albuns { get; set; } = new List<Album>();
 
         public List<Genero> Generos { get; set; } = new List<Genero>();
+
     }
 }

@@ -1,65 +1,226 @@
 @model MusicHub_MVC.ViewModels.MusicasIndexViewModel
 
 @{
+    Layout = "_LayoutMusicHub";
     ViewData["Title"] = "Músicas e gêneros";
 }
 
-<h1>Músicas e gêneros</h1>
+@section Styles {
+    <link rel="stylesheet" href="~/css/musicas.css">
+}
 
-<a asp-controller="Musicas" asp-action="Cadastrar">
-    Nova música
-</a>
+<div class="musicas-page">
 
-<h2>Gêneros</h2>
+    <div class="titulo-listagem">
+        <div>
+            <h1>Músicas e gêneros</h1>
+            <p>Explore as músicas e os gêneros disponíveis no MusicHub.</p>
+        </div>
 
-<ul>
-    @foreach (var genero in Model.Generos)
-    {
-        <li>@genero.Nome</li>
-    }
-</ul>
+        <a asp-controller="Musicas" asp-action="Cadastrar" class="botao botao-primario">
+            + Nova música
+        </a>
+    </div>
 
-<h2>Músicas cadastradas</h2>
+    
+    <section class="painel-generos">
+        <div class="titulo-generos">
+            <div>
+                <h2>Gêneros musicais</h2>
+                <p>Organize os estilos musicais da plataforma.</p>
+            </div>
+        </div>
 
-<table>
-    <thead>
-        <tr>
-            <th>Número</th>
-            <th>Nome</th>
-            <th>Artista</th>
-            <th>Álbum</th>
-            <th>Gêneros</th>
-            <th>Duração</th>
-            <th>Produção</th>
-            <th>Idioma</th>
-        </tr>
-    </thead>
+        <form asp-controller="Musicas" asp-action="AdicionarGenero" method="post" class="form-genero">
+            @Html.AntiForgeryToken()
 
-    <tbody>
-        @foreach (var musica in Model.Musicas)
+            <input type="text" name="nomeGenero" placeholder="Digite o nome do gênero..." maxlength="100" required />
+
+            <button type="submit" class="botao botao-primario">
+                + Adicionar gênero
+            </button>
+        </form>
+
+        @if (TempData["ErroGenero"] != null)
         {
-            <tr>
-                <td>@musica.Numero_faixa</td>
-                <td>@musica.Nome</td>
-                <td>@musica.IdArtistaNavigation.Nome</td>
-                <td>@(musica.IdAlbumNavigation?.Titulo ?? "Single")</td>
-
-                <td>
-                    @foreach (var relacao in musica.Musica_Genero)
-                    {
-                        <span>@relacao.IdGeneroNavigation.Nome </span>
-                    }
-                </td>
-
-                <td>
-                    @(musica.Duracao_msc.HasValue
-                        ? TimeSpan.FromSeconds(musica.Duracao_msc.Value).ToString(@"m\:ss")
-                        : "--:--")
-                </td>
-
-                <td>@musica.Producao</td>
-                <td>@musica.Idioma</td>
-            </tr>
+            <p class="mensagem-genero erro-genero">
+                @TempData["ErroGenero"]
+            </p>
         }
-    </tbody>
-</table>
+
+        @if (TempData["SucessoGenero"] != null)
+        {
+            <p class="mensagem-genero sucesso-genero">
+                @TempData["SucessoGenero"]
+            </p>
+        }
+
+        @if (Model.Generos.Any())
+        {
+            <ul class="lista-generos">
+                @foreach (var genero in Model.Generos)
+                {
+                    
+                    <li>
+                        <span>@genero.Nome</span>
+
+                        <form asp-controller="Musicas" asp-action="ExcluirGenero" method="post" class="form-excluir-genero">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="idGenero" value="@genero.IdGenero" />
+
+                            <button type="submit" title="Excluir gênero"
+                                    onclick="return confirm('Tem certeza que deseja excluir este gênero?')">
+                                ×
+                            </button>
+                        </form>
+                    </li>
+
+                }
+            </ul>
+        }
+        else
+        {
+            <p class="vazio">Nenhum gênero cadastrado.</p>
+        }
+    </section>
+
+
+    <section class="secao-musicas">
+        
+        @if (TempData["SucessoMusica"] != null)
+        {
+            <p class="mensagem-genero sucesso-genero">
+                @TempData["SucessoMusica"]
+            </p>
+        }
+
+        <div class="cabecalho-listagem-musicas">
+            <h2>Músicas cadastradas</h2>
+
+            <form asp-controller="Musicas" asp-action="Index" method="get" class="pesquisa-musicas">
+                <input type="text" name="pesquisa" value="@ViewBag.Pesquisa" placeholder="Pesquisar música..."
+                       autocomplete="off" />
+
+                <button type="submit">
+                    Pesquisar
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(ViewBag.Pesquisa as string))
+                {
+                    <a asp-controller="Musicas" asp-action="Index" title="Limpar pesquisa">Limpar</a>
+                }
+            </form>
+        </div>
+
+
+        <div class="resumo-musicas">
+            <strong>@Model.Musicas.Count</strong>
+            <span>música(s) na biblioteca</span>
+        </div>
+
+        @if (Model.Musicas.Any())
+        {
+            <div class="grade-musicas">
+                @foreach (var musica in Model.Musicas)
+                {
+                    var imagemUrl = "";
+
+                    if (!string.IsNullOrWhiteSpace(musica.CaminhoImagem))
+                    {
+                        var caminho = musica.CaminhoImagem.Trim();
+
+                        if (!caminho.StartsWith("~/") && !caminho.StartsWith("/"))
+                        {
+                            caminho = caminho.StartsWith("imgs/")
+                                ? "/" + caminho
+                                : "/imgs/musicas/" + caminho;
+                        }
+
+                        imagemUrl = Url.Content(
+                            caminho.StartsWith("/")
+                                ? "~" + caminho
+                                : caminho
+                        );
+                    }
+
+                    <article class="cartao-musica">
+                        <div class="capa-musica">
+                            @if (!string.IsNullOrEmpty(imagemUrl))
+                            {
+                                <img src="@imagemUrl" alt="Capa de @musica.Nome" />
+                            }
+                            else
+                            {
+                                <div class="capa-vazia">♫</div>
+                            }
+                        </div>
+
+                        <div class="informacoes-musica">
+                            <h3>@musica.Nome</h3>
+
+                            <p class="nome-artista">
+                                @musica.IdArtistaNavigation.Nome
+                            </p>
+
+                            <div class="detalhes-musica">
+                                <span class="nome-album">
+                                    @(musica.IdAlbumNavigation?.Titulo ?? "Single")
+                                </span>
+
+                                <strong>
+                                    @(musica.Duracao_msc.HasValue
+                                        ? TimeSpan.FromSeconds(musica.Duracao_msc.Value).ToString(@"m\:ss")
+                                        : "--:--")
+                                </strong>
+                            </div>
+
+                            <div class="generos-musica">
+                                @if (musica.Musica_Genero.Any())
+                                {
+                                    @foreach (var relacao in musica.Musica_Genero)
+                                    {
+                                        <span class="genero-etiqueta">
+                                            @relacao.IdGeneroNavigation.Nome
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="sem-genero">Sem gênero</span>
+                                }
+                            </div>
+
+                            <div class="acoes-musica">
+
+                                <a asp-controller="Musicas" asp-action="Editar" asp-route-id="@musica.IdMusica"
+                                   class="botao botao-secundario">
+                                    Editar
+                                </a>
+
+                                <form asp-controller="Musicas" asp-action="Excluir" asp-route-id="@musica.IdMusica"
+                                      method="post" onsubmit="return confirm('Tem certeza que deseja excluir esta música?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit" class="botao botao-excluir">
+                                        Excluir
+                                    </button>
+
+                                </form>
+
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="vazio-musicas">
+                Nenhuma música cadastrada até o momento.
+            </div>
+        }
+    </section>
+</div>
