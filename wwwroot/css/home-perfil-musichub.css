@@ -1,0 +1,226 @@
+/* Início do cliente | MusicHub */
+
+/* Cards e grades de conteúdo. */
+.app .grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 14px;
+}
+.app .grade-catalogo { grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); }
+.app .card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 12px;
+    border: 1px solid var(--linha);
+    border-radius: 11px;
+    background: var(--painel);
+}
+.app .card:hover { background: var(--hover); }
+.app .card > a { display: grid; gap: 8px; }
+.app .card > a:hover h3 { text-decoration: underline; }
+.app .card .acoes { margin-top: auto; padding-top: 8px; }
+.app .capa {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--hover);
+    border-radius: 7px;
+}
+.app .redonda { border-radius: 50%; }
+
+/* Tabelas rolam horizontalmente dentro da própria região em telas estreitas. */
+.app .rolagem-tabela { position: relative; overflow-x: auto; border: 1px solid var(--linha); border-radius: 11px; }
+.app .rolagem-tabela:focus-visible { outline-offset: 2px; }
+.app .tabela { border-collapse: collapse; width: 100%; text-align: left; font-size: .89rem; }
+.app .tabela th, .app .tabela td { padding: 10px 13px; vertical-align: middle; }
+.app .tabela th { background: var(--cinza-grafite); color: var(--secundario); font-size: .8rem; }
+.app .tabela td { border-top: 1px solid var(--linha); }
+.app .tabela tr:hover td { background: var(--hover); }
+.app .tabela .acoes { white-space: nowrap; flex-wrap: nowrap; }
+.app .miniatura { width: 39px; height: 39px; flex: 0 0 39px; object-fit: cover; border-radius: 5px; background: var(--hover); }
+.app .miniatura.redonda { border-radius: 50%; }
+.app .celula-imagem { display: flex; align-items: center; gap: 10px; min-width: 140px; }
+.app .celula-imagem small { display: block; color: var(--secundario); font-size: .79rem; }
+.app .numero { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 560px) {
+    .app .grade-catalogo { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    .app .tabela th, .app .tabela td { padding-inline: 10px; }
+}
+
+/* Capa da biblioteca e seções do Figma. */
+.app .banner-perfil {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 38.5%);
+    align-items: start;
+    gap: 10%;
+    min-height: 43.1cqw;
+    padding: 1.6% 14% 1.4% 3.3%;
+    background: #141a1d url("../imgs/musichub-visual/fundo-perfil.svg") center / cover no-repeat;
+}
+
+.app .continuar-perfil h1,
+.app .ouvindo-perfil figcaption {
+    color: #154371;
+    font-size: clamp(1.13rem, 2.88cqw, 2.8rem);
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-shadow: 0 1px 3px #ffffff9c;
+}
+
+.app .continuar-perfil > p {
+    margin-block: 4.3cqw 1.1cqw;
+    font-size: clamp(.9rem, 2.7cqw, 2.55rem);
+    line-height: 1.4;
+    color: #fff;
+    text-shadow: 0 1px 4px #000a;
+}
+
+.app .capa-continuar {
+    position: relative;
+    display: block;
+    width: min(100%, 20.3cqw);
+}
+
+.app .capa-continuar img {
+    width: 100%;
+    border-radius: clamp(4px, 1cqw, 14px);
+}
+
+.app .capa-continuar span {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    right: 0;
+    bottom: 0;
+    transform: translate(38%, 33%);
+    width: clamp(28px, 4.6cqw, 56px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #142555;
+}
+
+.app .capa-continuar span::after {
+    content: "";
+    width: 34%;
+    aspect-ratio: 1;
+    margin-left: 8%;
+    background: white;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.app .capa-continuar:hover span {
+    background: var(--destaque-hover);
+}
+
+.app .ouvindo-perfil figcaption {
+    margin-bottom: .6cqw;
+    text-align: center;
+    color: #56374c;
+}
+
+.app .capa-ouvindo {
+    width: 100%;
+    aspect-ratio: 469 / 476;
+    object-fit: cover;
+    border-radius: clamp(5px, 1.15cqw, 18px);
+}
+
+.app .controles-ouvindo {
+    width: 100%;
+    margin-top: clamp(3px, .8cqw, 12px);
+}
+
+.app .atalho-perfil {
+    display: flex;
+    align-items: center;
+    gap: clamp(6px, 2cqw, 28px);
+    white-space: nowrap;
+    font-size: clamp(.7rem, 1.4cqw, 1.2rem);
+    font-weight: 600;
+}
+
+.app .atalho-perfil img {
+    width: clamp(28px, 4cqw, 57px);
+    height: clamp(28px, 4cqw, 57px);
+}
+
+.app.tela-perfil .secao-figma {
+    margin: clamp(19px, 3.55cqw, 51px) 7% 0;
+}
+
+.app.tela-perfil .secao-figma > h2 {
+    margin-bottom: clamp(15px, 3cqw, 43px);
+}
+
+.app.tela-perfil .secao-musicas .grade {
+    gap: 2.4cqw;
+}
+
+.app.tela-perfil .retrato-artista,
+.app .adicionar-artista {
+    width: min(100%, 12.65cqw);
+    margin-inline: auto;
+}
+
+.app .adicionar-artista {
+    display: block;
+}
+
+.app .adicionar-artista:hover {
+    filter: brightness(1.45);
+}
+
+.app .extras-perfil {
+    margin: clamp(22px, 4.2cqw, 59px) 7% 0;
+}
+
+.app .extras-perfil summary {
+    width: fit-content;
+    color: #ddd;
+    cursor: pointer;
+    font-size: .86rem;
+}
+
+.app .extras-perfil[open] summary {
+    margin-bottom: 14px;
+}
+
+.app.tela-perfil .rodape-figma {
+    margin-top: clamp(24px, 6cqw, 92px);
+    min-height: 28cqw;
+}
+
+@media (max-width: 700px) {
+    .app.tela-perfil .retrato-artista,
+    .app .adicionar-artista {
+        width: 100%;
+    }
+}
+
+@media (max-width: 620px) {
+    .app .banner-perfil {
+        padding: 5%;
+        gap: 6%;
+        grid-template-columns: minmax(0, 1fr) 40%;
+    }
+
+    .app .capa-continuar {
+        width: min(100%, 36cqw);
+    }
+}
+
+@media (max-width: 520px) {
+    .app.tela-perfil .secao-musicas .grade {
+        gap: 16px;
+    }
+}
+
+.app .banner-catalogo { min-height: clamp(180px, 28cqw, 350px); grid-template-columns: minmax(0,1fr); align-items: center; padding: 5% 7%; }
+.app .banner-catalogo .continuar-perfil h1 { color:#fff; text-shadow:0 2px 5px #000; }
+.app .banner-catalogo .continuar-perfil p { margin: 1em 0 0; max-width: 28ch; }
+.app .capa-placeholder { display:grid; place-items:center; color:var(--secundario); background:var(--cinza-grafite); font-size:clamp(1.5rem,4cqw,3.5rem); }
+.app .resultado-busca { margin: 15px 7%; }
+.app .resultado-busca a { text-decoration: underline; }

@@ -1,0 +1,22 @@
+@{
+    Layout = "~/Views/Shared/_LayoutMusicHub.cshtml";
+    ViewData["Title"] = "Acesso negado";
+}
+@section Styles { <link rel="stylesheet" href="~/css/acesso-negado.css" asp-append-version="true" /> }
+<header class="topo"><p class="percurso"><a asp-controller="Home" asp-action="Index">Biblioteca</a> / Acesso negado</p><div class="perfil-nav"><span class="etiqueta">@(User.Identity?.Name ?? "Visitante")</span></div></header>
+<main class="conteudo" id="conteudo" tabindex="-1">
+    <header class="cabecalho-pagina"><h1>Acesso negado</h1></header>
+    <section class="painel formulario">
+        <h2>Esta página exige outra permissão</h2>
+        <p class="texto-suave leitura">Seu perfil não tem acesso a esta página. Volte ao início para continuar navegando.</p>
+        <div class="acoes">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-controller="Home" asp-action="Index" class="botao botao-primario">Voltar ao início</a>
+            <form asp-controller="Login" asp-action="Logout" method="post"><button type="submit" class="botao">Sair da conta</button></form>
+        }
+        else { <a asp-controller="Login" asp-action="Index" class="botao botao-primario">Entrar</a> }
+        </div>
+    </section>
+    <footer class="rodape">MusicHub · Projeto SENAI</footer>
+</main>

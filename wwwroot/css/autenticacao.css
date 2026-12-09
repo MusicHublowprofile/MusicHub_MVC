@@ -1,0 +1,20 @@
+/* Complementos para os campos reais, mantendo o visual do HTML original. */
+.autenticacao { color-scheme: dark; }
+.autenticacao [hidden] { display: none !important; }
+.autenticacao :is(input,button) { font-family: inherit; }
+.autenticacao .logo { gap: 10px; font-size: 1.5rem; font-weight: 700; }
+.autenticacao .logo img { width: 46px; height: 46px; margin: 0; object-fit: contain; }
+.autenticacao .login h1 { font-size: clamp(2.2rem, 6vw, 4rem); text-align: center; white-space: normal; }
+.autenticacao .campos-auth { display: grid; gap: 15px; }
+.autenticacao .campo label { font-size: 1rem; }
+.autenticacao .campo input:focus { outline: 2px solid #99BAFF; outline-offset: 2px; }
+.autenticacao .check-admin { display: flex; align-items:center; gap: 9px; font-size: .9rem; cursor:pointer; }
+.autenticacao .check-admin input { accent-color: #0C2B6D; width: 18px; height: 18px; }
+.autenticacao .codigo-admin { padding: 14px; border: 1px solid #ffffff40; border-radius: 8px; display:grid; gap:10px; background: #0005; }
+.autenticacao .codigo-admin p { font-size: .85rem; color:#ddd; }
+.autenticacao .mh-auth-error { color: #ffb3ba; font-size: .85rem; }
+.autenticacao .mh-auth-error ul { padding-left: 18px; }
+.autenticacao .mh-auth-success { color: #b2efc0; font-size: .9rem; }
+.autenticacao .validation-summary-valid, .autenticacao .field-validation-valid { display: none; }
+.autenticacao .texto-cadastro { text-align:center; font-size:.9rem; }
+.autenticacao .link-cadastrar { color:#99BAFF; text-decoration: underline; }
