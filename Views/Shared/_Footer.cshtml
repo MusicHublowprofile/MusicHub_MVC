@@ -1,3 +1,25 @@
-<footer class="rodape">
-    MusicHub · <a asp-controller="Home" asp-action="Sobre">Sobre nós</a>
+<footer class="rodape-figma">
+    <nav aria-label="Empresa">
+        <h2>Empresa</h2>
+        <a asp-controller="Home" asp-action="Sobre">Sobre nós</a>
+        <span>Empregos</span>
+    </nav>
+    <nav aria-label="Comunidades">
+        <h2>Comunidades</h2>
+        <span>Para artistas</span>
+        <span>Desenvolvedores</span>
+        <span>Publicidade</span>
+    </nav>
+    <nav aria-label="Links úteis">
+        <h2>Links úteis</h2>
+        <a asp-controller="Home" asp-action="Sobre" asp-fragment="creditos-imagens">Créditos das imagens</a>
+        <span>Suporte</span>
+        <span>Letras das músicas mais ouvidas</span>
+        <span>Importar suas músicas</span>
+    </nav>
+    <div class="redes-figma" aria-hidden="true">
+        <img src="~/imagens/instagram.svg" alt="">
+        <img src="~/imagens/x.svg" alt="">
+        <img src="~/imagens/facebook.svg" alt="">
+    </div>
 </footer>

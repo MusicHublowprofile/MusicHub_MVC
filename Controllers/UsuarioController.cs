@@ -53,7 +53,11 @@ public class UsuarioController : Controller
         if (excluido.HasValue)
             consulta = consulta.Where(u => u.Excluido == excluido.Value);
 
-        return View(await consulta.OrderBy(u => u.Nome).ToListAsync());
+        var usuarios = await consulta.OrderBy(u => u.Nome).ToListAsync();
+        foreach (var usuario in usuarios)
+            usuario.CaminhoFoto = FotoDisponivel(usuario.CaminhoFoto);
+
+        return View(usuarios);
     }
 
     [HttpGet]
@@ -126,7 +130,7 @@ public class UsuarioController : Controller
         {
             IdUsuario = usuario.IdUsuario, Nome = usuario.Nome,
             Email = usuario.Email, NomeExibicao = usuario.NomeExibicao,
-            TipoUsuario = perfil, CaminhoFoto = usuario.CaminhoFoto,
+            TipoUsuario = perfil, CaminhoFoto = FotoDisponivel(usuario.CaminhoFoto),
             Celular = usuario.Cliente?.Celular, DataNascimento = usuario.Cliente?.DataNascimento
         });
     }
@@ -141,7 +145,7 @@ public class UsuarioController : Controller
         var perfil = ObterPerfil(usuario);
         if (perfil == null) return BadRequest("Usuário com perfil inconsistente.");
         model.TipoUsuario = perfil;
-        model.CaminhoFoto = usuario.CaminhoFoto;
+        model.CaminhoFoto = FotoDisponivel(usuario.CaminhoFoto);
 
         ValidarPerfil(perfil, model.Nome, model.DataNascimento);
         if (!ModelState.IsValid) return View(model);
@@ -242,6 +246,18 @@ public class UsuarioController : Controller
             ModelState.AddModelError("Nome", "O nome do administrador deve ter até 50 caracteres.");
         if (perfil == "Cliente" && nascimento.HasValue && nascimento.Value >= DateOnly.FromDateTime(DateTime.Today))
             ModelState.AddModelError("DataNascimento", "Informe uma data de nascimento anterior a hoje.");
+    }
+
+    private string? FotoDisponivel(string? caminho)
+    {
+        if (string.IsNullOrWhiteSpace(caminho)) return null;
+        if (caminho.StartsWith("//", StringComparison.Ordinal)
+            || (Uri.TryCreate(caminho, UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)))
+            return caminho;
+
+        var arquivo = _environment.WebRootFileProvider.GetFileInfo(caminho.TrimStart('~', '/'));
+        return arquivo.Exists && !arquivo.IsDirectory ? caminho : null;
     }
 
     private async Task ValidarFoto(IFormFile? foto)

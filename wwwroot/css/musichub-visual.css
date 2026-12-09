@@ -287,7 +287,7 @@ body{
     width: 0;
     min-width: 0;
     border: 0;
-    padding: 4px 0 4px clamp(10px, 2.4cqw, 35px);
+    padding: 4px 5px 4px clamp(10px, 2.4cqw, 35px);
     background: transparent;
     color: inherit;
     font-size: clamp(14px, 1.7cqw, 23px);
@@ -533,3 +533,11 @@ body{
 .app .mensagem { margin: 0 0 14px; padding: 12px; border: 1px solid var(--linha); border-radius: 8px; }
 .app .mensagem.erro { color: var(--erro); }
 .app .mensagem.sucesso { color: #a5e6b6; }
+
+.app:not(.tela-figma) .rodape-figma {
+    margin: 40px 0 0;
+    padding: clamp(16px, 4vw, 42px);
+}
+
+.app:not(.tela-figma) .rodape-figma nav { font-size: .875rem; }
+.app:not(.tela-figma) .rodape-figma h2 { font-size: .95rem; }
