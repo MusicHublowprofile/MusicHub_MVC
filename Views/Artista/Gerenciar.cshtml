@@ -1,0 +1,78 @@
+@model MusicHub_MVC.Models.Artista
+@using System.Globalization
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Gerenciar artista";
+    var cultura = CultureInfo.GetCultureInfo("pt-BR");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/artistas.css" asp-append-version="true" />
+}
+
+<div class="artistas-admin">
+    @if (TempData["Sucesso"] is string sucesso)
+    {
+        <p class="status mensagem-sucesso" role="status">@sucesso</p>
+    }
+    @if (TempData["Erro"] is string erro)
+    {
+        <p class="status erro" role="alert">@erro</p>
+    }
+
+    <section class="painel perfil-artista" aria-labelledby="nome-artista">
+        @if (Model.CaminhoImagem != null)
+        {
+            <img src="@Url.Content(Model.CaminhoImagem)" class="capa redonda" alt="" />
+        }
+        else
+        {
+            <span class="capa redonda capa-vazia" aria-hidden="true">♪</span>
+        }
+
+        <div>
+            <h1 id="nome-artista">@Model.Nome</h1>
+            <dl class="ouvintes-artista">
+                <dt class="texto-suave">Ouvintes registrados</dt>
+                <dd class="@(Model.OuvindoAgora > 0 ? null : "texto-suave")">@(Model.OuvindoAgora > 0 ? Model.OuvindoAgora.ToString("N0", cultura) : "Não informado")</dd>
+            </dl>
+            <div class="acoes">
+                <a asp-action="Editar" asp-route-id="@Model.IdArtista" class="botao botao-primario">Editar artista</a>
+                <form asp-action="Excluir" asp-route-id="@Model.IdArtista" method="post" data-confirm="Deseja excluir este artista? Esta ação é definitiva.">
+                    <button type="submit" class="botao botao-perigo">Excluir artista</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div class="dados-artista">
+        <section class="painel" aria-labelledby="musicas-populares">
+            <h2 id="musicas-populares">Músicas populares</h2>
+            @if (string.IsNullOrWhiteSpace(Model.Populares))
+            {
+                <p class="texto-suave">Não informado</p>
+            }
+            else
+            {
+                <p>@Model.Populares</p>
+            }
+        </section>
+        <section class="painel" aria-labelledby="discografia-artista">
+            <h2 id="discografia-artista">Discografia</h2>
+            @if (string.IsNullOrWhiteSpace(Model.Discografia))
+            {
+                <p class="texto-suave">Não informado</p>
+            }
+            else
+            {
+                <p>@Model.Discografia</p>
+            }
+        </section>
+    </div>
+
+    <a asp-action="Index" class="botao">Voltar para a listagem</a>
+</div>
+
+@section Scripts {
+    <script src="~/js/usuarios.js" asp-append-version="true" defer></script>
+}
