@@ -1,0 +1,93 @@
+@model MusicHub_MVC.ViewModels.EditarUsuarioViewModel
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Editar usuário";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/usuarios.css" asp-append-version="true" />
+}
+
+<header class="cabecalho-pagina">
+    <h1>@ViewData["Title"]</h1>
+</header>
+
+<form asp-action="Editar" asp-route-id="@Model.IdUsuario" method="post" enctype="multipart/form-data" class="painel formulario">
+    <input asp-for="IdUsuario" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="erro" role="alert"></div>
+    <div class="upload">
+        <div class="previa redonda">
+            @if (!string.IsNullOrWhiteSpace(Model.CaminhoFoto))
+            {
+                <span data-photo-placeholder aria-hidden="true" hidden>♪</span>
+                <img data-photo-preview src="@Url.Content(Model.CaminhoFoto)" alt="Foto atual" />
+            }
+            else
+            {
+                <span data-photo-placeholder aria-hidden="true">♪</span>
+                <img data-photo-preview alt="Prévia da foto" hidden />
+            }
+        </div>
+        <div class="campo">
+            <label asp-for="Foto">Trocar foto</label>
+            <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp" aria-describedby="foto-ajuda" data-photo-input />
+            <p class="ajuda" id="foto-ajuda">JPG, PNG ou WebP. Até 5 MB.</p>
+            <span asp-validation-for="Foto" class="erro"></span>
+        </div>
+    </div>
+
+    <div class="campos">
+        <div class="campo">
+            <label for="perfil-atual">Perfil atual</label>
+            <input id="perfil-atual" value="@Model.TipoUsuario" readonly />
+        </div>
+        <div class="campo">
+            <label asp-for="Nome">Nome completo *</label>
+            <input asp-for="Nome" autocomplete="name" maxlength="100" required placeholder="Digite o nome completo" />
+            <span asp-validation-for="Nome" class="erro"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="NomeExibicao">Nome de exibição</label>
+            <input asp-for="NomeExibicao" maxlength="100" placeholder="Como será chamado" />
+            <span asp-validation-for="NomeExibicao" class="erro"></span>
+        </div>
+        <div class="campo">
+            <label asp-for="Email">E-mail *</label>
+            <input asp-for="Email" autocomplete="email" type="email" maxlength="150" required placeholder="usuario@email.com" />
+            <span asp-validation-for="Email" class="erro"></span>
+        </div>
+        <div class="campo campo-largo">
+            <label asp-for="Senha">Nova senha</label>
+            <input asp-for="Senha" type="password" autocomplete="new-password" minlength="6" maxlength="100" placeholder="Deixe em branco para manter" />
+            <span asp-validation-for="Senha" class="erro"></span>
+        </div>
+    </div>
+
+    @if (Model.TipoUsuario == "Cliente")
+    {
+        <fieldset class="grupo-campos">
+            <legend>Dados do cliente</legend>
+            <div class="campos">
+                <div class="campo">
+                    <label asp-for="Celular">Celular</label>
+                    <input asp-for="Celular" autocomplete="tel" type="tel" maxlength="20" placeholder="(11) 99999-9999" />
+                    <span asp-validation-for="Celular" class="erro"></span>
+                </div>
+                <div class="campo">
+                    <label asp-for="DataNascimento">Data de nascimento</label>
+                    <input asp-for="DataNascimento" type="date" asp-format="{0:yyyy-MM-dd}" max="@(DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd"))" />
+                    <span asp-validation-for="DataNascimento" class="erro"></span>
+                </div>
+            </div>
+        </fieldset>
+    }
+
+    <p class="ajuda">* Campos obrigatórios.</p>
+    <div class="acoes">
+        <button type="submit" class="botao botao-primario">Salvar alterações</button>
+        <a asp-action="Index" class="botao">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="~/js/usuarios.js" asp-append-version="true"></script>
+}
