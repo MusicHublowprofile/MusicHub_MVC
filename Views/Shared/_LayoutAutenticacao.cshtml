@@ -1,17 +1,25 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] | MusicHub</title>
     <link rel="icon" href="~/imgs/musichub-visual/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/css/musichub-visual.css" asp-append-version="true" />
-    @if ((string?)ViewData["AuthCss"] == "cadastro") { <link rel="stylesheet" href="~/css/cadastro-musichub.css" asp-append-version="true" /> }
-    else { <link rel="stylesheet" href="~/css/login-musichub.css" asp-append-version="true" /> }
     <link rel="stylesheet" href="~/css/autenticacao.css" asp-append-version="true" />
 </head>
-<body class="autenticacao">
-    <header class="cabecalho"><a class="logo" asp-controller="Login" asp-action="Cadastro"><img src="~/imgs/musichub-visual/logo.svg" alt="" /><span>MusicHub</span></a></header>
-    <main class="conteudo"><section class="login">@RenderBody()</section></main>
+<body class="app autenticacao">
+    <header class="auth-cabecalho">
+        <a class="auth-marca" asp-controller="Login" asp-action="Cadastro">
+            <img src="~/imgs/musichub-visual/logo.svg" alt="" />
+            <span>MusicHub</span>
+        </a>
+    </header>
+    <main class="auth-conteudo">
+        <section class="painel auth-painel @(ViewData["AuthCadastro"] is true ? "auth-painel-cadastro" : null)">
+            @RenderBody()
+        </section>
+    </main>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

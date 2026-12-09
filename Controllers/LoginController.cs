@@ -55,9 +55,9 @@ public class LoginController : Controller
             if (nome.Length > 50)
                 ModelState.AddModelError(nameof(model.Nome), "O nome de administrador deve ter até 50 caracteres.");
         }
-        else if (model.DataNascimento.HasValue && model.DataNascimento.Value > DateOnly.FromDateTime(DateTime.Today))
+        else if (model.DataNascimento.HasValue && model.DataNascimento.Value >= DateOnly.FromDateTime(DateTime.Today))
         {
-            ModelState.AddModelError(nameof(model.DataNascimento), "A data de nascimento não pode estar no futuro.");
+            ModelState.AddModelError(nameof(model.DataNascimento), "Informe uma data de nascimento anterior a hoje.");
         }
 
         if (!ModelState.IsValid) return View(model);
@@ -212,7 +212,7 @@ public class LoginController : Controller
     private static bool CodigoValido(string? informado)
     {
         string? esperado = Environment.GetEnvironmentVariable("MUSICHUB_ADMIN_CODE");
-        if (string.IsNullOrWhiteSpace(esperado) || esperado.Length < 32 || string.IsNullOrEmpty(informado))
+        if (string.IsNullOrWhiteSpace(esperado) || string.IsNullOrWhiteSpace(informado))
             return false;
 
         

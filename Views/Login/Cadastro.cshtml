@@ -1,7 +1,7 @@
 @model MusicHub_MVC.ViewModels.RegistroViewModel
 @{
     Layout = "~/Views/Shared/_LayoutAutenticacao.cshtml";
-    ViewData["AuthCss"] = "cadastro";
+    ViewData["AuthCadastro"] = true;
     ViewData["Title"] = "Criar conta";
 }
 <h1>Cadastre-se</h1>
@@ -18,7 +18,7 @@
             <input asp-for="NomeExibicao" autocomplete="nickname" placeholder="Como deseja ser chamado?" maxlength="100" />
             <span asp-validation-for="NomeExibicao" class="mh-auth-error"></span>
         </div>
-        <div class="campo">
+        <div class="campo campo-largo">
             <label asp-for="Email"></label>
             <input asp-for="Email" type="email" autocomplete="email" placeholder="voce@email.com" maxlength="150" required />
             <span asp-validation-for="Email" class="mh-auth-error"></span>
@@ -34,7 +34,7 @@
             <span asp-validation-for="ConfirmarSenha" class="mh-auth-error"></span>
         </div>
     </div>
-    <div id="camposCliente" class="campos-auth">
+    <div id="camposCliente" class="campos-auth" hidden="@Model.SouAdministrador">
         <div class="campo">
             <label asp-for="Celular">Celular (opcional)</label>
             <input asp-for="Celular" type="tel" autocomplete="tel" placeholder="(11) 99999-9999" maxlength="20" />
@@ -42,7 +42,7 @@
         </div>
         <div class="campo">
             <label asp-for="DataNascimento">Nascimento (opcional)</label>
-            <input asp-for="DataNascimento" type="date" autocomplete="bday" />
+            <input asp-for="DataNascimento" type="date" autocomplete="bday" max="@(DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd"))" />
             <span asp-validation-for="DataNascimento" class="mh-auth-error"></span>
         </div>
     </div>
@@ -50,7 +50,7 @@
         <input asp-for="SouAdministrador" aria-controls="camposAdministrador" />
         <span>Sou administrador</span>
     </label>
-    <div id="camposAdministrador" class="codigo-admin">
+    <div id="camposAdministrador" class="codigo-admin" hidden="@(!Model.SouAdministrador)">
         <strong>Verificação administrativa</strong>
         <p>Preencha somente se você recebeu o código da equipe MusicHub.</p>
         <div class="campo">
@@ -59,7 +59,7 @@
             <span asp-validation-for="CodigoAdministrador" class="mh-auth-error"></span>
         </div>
     </div>
-    <button class="botao-entrar" type="submit">Criar minha conta</button>
+    <button class="botao botao-primario" type="submit">Criar minha conta</button>
 </form>
 <p class="texto-cadastro">Já possui uma conta? <a class="link-cadastrar" asp-controller="Login" asp-action="Index">Entrar</a></p>
 @section Scripts {

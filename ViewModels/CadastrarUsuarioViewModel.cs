@@ -22,6 +22,11 @@ public class CadastrarUsuarioViewModel
     [DataType(DataType.Password)]
     public string Senha { get; set; } = string.Empty;
 
+    [Required(ErrorMessage = "Confirme a senha.")]
+    [Compare(nameof(Senha), ErrorMessage = "As senhas não coincidem.")]
+    [DataType(DataType.Password)]
+    public string ConfirmarSenha { get; set; } = string.Empty;
+
     [Required(ErrorMessage = "Selecione o perfil.")]
     public string TipoUsuario { get; set; } = string.Empty;
 

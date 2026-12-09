@@ -12,7 +12,6 @@ if (checkboxAdmin && camposAdmin && camposCliente) {
         codigo.required = admin;
         if (!admin) codigo.value = '';
         camposCliente.querySelectorAll('input').forEach(input => input.disabled = admin);
-        checkboxAdmin.setAttribute('aria-expanded', String(admin));
     }
     checkboxAdmin.addEventListener('change', atualizarPerfil);
     atualizarPerfil();

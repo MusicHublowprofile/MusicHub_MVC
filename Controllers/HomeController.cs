@@ -29,7 +29,12 @@ public class HomeController : Controller
         {
             var artistas = _context.Artista.AsNoTracking().AsQueryable();
             var albuns = _context.Album.AsNoTracking().Include(a => a.IdArtistaNavigation).AsQueryable();
-            var musicas = _context.Musica.AsNoTracking().Include(m => m.IdArtistaNavigation).Include(m => m.IdAlbumNavigation).AsQueryable();
+            var musicas = _context.Musica.AsNoTracking().Include(m => m.IdArtistaNavigation)
+                .Include(m => m.IdAlbumNavigation).AsQueryable();
+            artistas = artistas.OrderByDescending(a => a.OuvindoAgora).ThenBy(a => a.Nome).ThenBy(a => a.IdArtista);
+            albuns = albuns.OrderByDescending(a => a.IdAlbum);
+            musicas = musicas.OrderByDescending(m => m.IdMusica);
+
             if (!string.IsNullOrWhiteSpace(model.Busca))
             {
                 var termo = model.Busca;
@@ -37,9 +42,16 @@ public class HomeController : Controller
                 albuns = albuns.Where(a => a.Titulo.Contains(termo) || a.IdArtistaNavigation.Nome.Contains(termo));
                 musicas = musicas.Where(m => m.Nome.Contains(termo) || m.IdArtistaNavigation.Nome.Contains(termo));
             }
-            model.Artistas = await artistas.OrderByDescending(a => a.OuvindoAgora).ThenBy(a => a.Nome).Take(24).ToListAsync();
-            model.Albuns = await albuns.OrderByDescending(a => a.IdAlbum).Take(24).ToListAsync();
-            model.Musicas = await musicas.OrderByDescending(m => m.IdMusica).Take(24).ToListAsync();
+            else
+            {
+                artistas = artistas.Take(5);
+                albuns = albuns.Take(4);
+                musicas = musicas.Take(4);
+            }
+
+            model.Artistas = await artistas.ToListAsync();
+            model.Albuns = await albuns.ToListAsync();
+            model.Musicas = await musicas.ToListAsync();
         }
         return View(model);
     }

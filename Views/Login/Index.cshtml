@@ -1,10 +1,9 @@
 @model MusicHub_MVC.ViewModels.LoginViewModel
 @{
     Layout = "~/Views/Shared/_LayoutAutenticacao.cshtml";
-    ViewData["AuthCss"] = "login";
     ViewData["Title"] = "Entrar";
 }
-<h1>Bem-vindo(a) de volta!</h1>
+<h1>Bem-vindos</h1>
 @if (TempData["Sucesso"] is string mensagem)
 {
     <p class="mh-auth-success" role="status">@mensagem</p>
@@ -21,6 +20,6 @@
         <input asp-for="Senha" type="password" autocomplete="current-password" placeholder="Digite sua senha" maxlength="100" required />
         <span asp-validation-for="Senha" class="mh-auth-error"></span>
     </div>
-    <button class="botao-entrar" type="submit">Entrar</button>
+    <button class="botao botao-primario" type="submit">Entrar</button>
 </form>
 <p class="texto-cadastro">Ainda não tem uma conta? <a class="link-cadastrar" asp-controller="Login" asp-action="Cadastro">Cadastre-se</a></p>
