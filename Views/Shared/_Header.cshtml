@@ -1,0 +1,26 @@
+@{
+    var administrador = User.IsInRole("Administrador");
+    var cliente = User.IsInRole("Cliente");
+    var emUsuarios = ViewContext.RouteData.Values["controller"]?.ToString() == "Usuario";
+}
+<header class="topo">
+    <p class="percurso">
+        @if (administrador)
+        {
+            <a asp-controller="Home" asp-action="Index">Administração</a>
+            <span aria-hidden="true">/</span>
+        }
+        @if (emUsuarios && ViewContext.RouteData.Values["action"]?.ToString() != "Index")
+        {
+            <a asp-controller="Usuario" asp-action="Index">Usuários</a>
+            <span aria-hidden="true">/</span>
+        }
+        @ViewData["Title"]
+    </p>
+    @if (administrador || cliente)
+    {
+        <div class="perfil-nav">
+            <span class="etiqueta etiqueta-ativa">@(administrador ? "Administrador" : "Cliente")</span>
+        </div>
+    }
+</header>

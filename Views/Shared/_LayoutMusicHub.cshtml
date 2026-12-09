@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] | MusicHub</title>
+    <link rel="icon" href="~/imgs/musichub-visual/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/css/musichub-visual.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="app @(ViewData["ClasseBody"])">
+    <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+    <partial name="_MenuMusicHub" />
+    <div class="corpo">
+        <partial name="_Header" />
+        <main class="conteudo" id="conteudo" tabindex="-1">
+            @RenderBody()
+            <partial name="_Footer" />
+        </main>
+    </div>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

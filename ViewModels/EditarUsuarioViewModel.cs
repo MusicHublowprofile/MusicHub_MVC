@@ -24,7 +24,6 @@ public class EditarUsuarioViewModel
     [DataType(DataType.Password)]
     public string? Senha { get; set; }
 
-    // O perfil e a foto atual são definidos pelo servidor, não pelo formulário.
     [BindNever]
     public string TipoUsuario { get; set; } = string.Empty;
 

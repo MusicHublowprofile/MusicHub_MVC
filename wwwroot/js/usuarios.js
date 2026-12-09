@@ -1,10 +1,9 @@
-// Mostra somente os campos do perfil Cliente no cadastro.
 const perfil = document.querySelector('[data-profile]');
 if (perfil) {
     function atualizarPerfil() {
         document.querySelectorAll('[data-client-field]').forEach(campo => {
             campo.hidden = perfil.value !== 'Cliente';
-            campo.querySelectorAll('input').forEach(input => input.disabled = campo.hidden);
+            campo.disabled = campo.hidden;
         });
         const nome = document.querySelector('#Nome');
         if (nome) nome.maxLength = perfil.value === 'Administrador' ? 50 : 100;
@@ -13,7 +12,6 @@ if (perfil) {
     atualizarPerfil();
 }
 
-// Exibe uma prévia local da imagem, sem enviar nada antes do formulário.
 const foto = document.querySelector('[data-photo-input]');
 const previa = document.querySelector('[data-photo-preview]');
 const marcador = document.querySelector('[data-photo-placeholder]');
@@ -41,7 +39,6 @@ if (foto && previa && marcador) {
     });
 }
 
-// Pede confirmação antes de enviar a exclusão via POST.
 document.querySelectorAll('form[data-confirm]').forEach(form => {
     form.addEventListener('submit', evento => {
         if (!window.confirm(form.dataset.confirm)) evento.preventDefault();

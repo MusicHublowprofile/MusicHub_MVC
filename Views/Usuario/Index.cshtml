@@ -1,5 +1,6 @@
 @model IEnumerable<MusicHub_MVC.Models.Usuario>
 @{
+    Layout = "_LayoutMusicHub";
     ViewData["Title"] = "Usuários";
     string? busca = ViewBag.Busca;
     string? perfil = ViewBag.TipoUsuario;
@@ -8,83 +9,102 @@
 @section Styles {
     <link rel="stylesheet" href="~/css/usuarios.css" asp-append-version="true" />
 }
-<div class="mu-page">
-    <partial name="_MenuUsuarios" />
-    <main class="mu-main">
-        <p class="mu-breadcrumb">Administração / Usuários</p>
-        <header class="mu-heading">
-            <div><h1>Usuários</h1><p>Gerencie as contas cadastradas no MusicHub.</p></div>
-            <a class="mu-button mu-primary" asp-action="Cadastrar">+ Novo usuário</a>
-        </header>
-        @if (TempData["Sucesso"] is string sucesso)
+<header class="cabecalho-pagina">
+    <div><h1>Usuários</h1><p class="texto-suave">Gerencie as contas cadastradas no MusicHub.</p></div>
+    <a class="botao botao-primario" asp-action="Cadastrar">+ Novo usuário</a>
+</header>
+@if (TempData["Sucesso"] is string sucesso)
+{
+    <p class="status mensagem-sucesso" role="status">@sucesso</p>
+}
+@if (TempData["Erro"] is string erro)
+{
+    <p class="status erro" role="alert">@erro</p>
+}
+<section class="grade resumo-usuarios" aria-label="Resumo geral, incluindo excluídos">
+    <article class="card"><p>Total de usuários</p><strong>@ViewBag.Total</strong></article>
+    <article class="card"><p>Administradores</p><strong>@ViewBag.Administradores</strong></article>
+    <article class="card"><p>Clientes</p><strong>@ViewBag.Clientes</strong></article>
+</section>
+<p class="texto-suave texto-pequeno">Os indicadores incluem contas ativas e excluídas.</p>
+<form class="filtros" role="search" asp-action="Index" method="get">
+    <div class="campo filtro-busca">
+        <label for="busca">Buscar por nome ou e-mail</label>
+        <input type="search" id="busca" name="busca" value="@busca" placeholder="Digite para buscar" />
+    </div>
+    <div class="campo">
+        <label for="tipoUsuario">Perfil</label>
+        <select id="tipoUsuario" name="tipoUsuario">
+            <option value="">Todos</option>
+            <option value="Administrador" selected="@(perfil == "Administrador")">Administrador</option>
+            <option value="Cliente" selected="@(perfil == "Cliente")">Cliente</option>
+        </select>
+    </div>
+    <div class="campo">
+        <label for="excluido">Status</label>
+        <select id="excluido" name="excluido">
+            <option value="">Todos</option>
+            <option value="false" selected="@(excluido == false)">Ativo</option>
+            <option value="true" selected="@(excluido == true)">Excluído</option>
+        </select>
+    </div>
+    <div class="acoes">
+        <button type="submit" class="botao botao-primario">Buscar</button>
+        <a class="botao" asp-action="Index">Limpar</a>
+    </div>
+</form>
+<div class="rolagem-tabela" role="region" aria-label="Usuários cadastrados" tabindex="0">
+    <table class="tabela">
+        <caption class="so-leitor">Usuários cadastrados</caption>
+        <thead>
+            <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">Nome de exibição</th>
+                <th scope="col">E-mail</th>
+                <th scope="col">Perfil</th>
+                <th scope="col">Status</th>
+                <th scope="col">Cadastro</th>
+                <th scope="col">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var usuario in Model)
         {
-            <p class="mu-message mu-success" role="status">@sucesso</p>
-        }
-        @if (TempData["Erro"] is string erro)
-        {
-            <p class="mu-message mu-error" role="alert">@erro</p>
-        }
-        <section class="mu-stats" aria-label="Resumo geral, incluindo excluídos">
-            <article><p>Total de usuários</p><strong>@ViewBag.Total</strong></article>
-            <article><p>Administradores</p><strong>@ViewBag.Administradores</strong></article>
-            <article><p>Clientes</p><strong>@ViewBag.Clientes</strong></article>
-        </section>
-        <p class="mu-muted mu-small">Os indicadores incluem contas ativas e excluídas.</p>
-        <section class="mu-panel">
-            <h2>Contas cadastradas</h2>
-            <form class="mu-filters" asp-action="Index" method="get">
-                <div class="mu-field"><label for="busca">Pesquisar</label><input id="busca" name="busca" value="@busca" placeholder="Nome ou e-mail" /></div>
-                <div class="mu-field"><label for="tipoUsuario">Perfil</label><select id="tipoUsuario" name="tipoUsuario">
-                    <option value="">Todos</option>
-                    <option value="Administrador" selected="@(perfil == "Administrador")">Administrador</option>
-                    <option value="Cliente" selected="@(perfil == "Cliente")">Cliente</option>
-                </select></div>
-                <div class="mu-field"><label for="excluido">Status</label><select id="excluido" name="excluido">
-                    <option value="">Todos</option>
-                    <option value="false" selected="@(excluido == false)">Ativo</option>
-                    <option value="true" selected="@(excluido == true)">Excluído</option>
-                </select></div>
-                <div class="mu-filter-actions"><button type="submit" class="mu-button mu-primary">Filtrar</button><a class="mu-button mu-secondary" asp-action="Index">Limpar</a></div>
-            </form>
-            <div class="mu-table-scroll">
-                <table class="mu-table">
-                    <thead><tr><th>Usuário</th><th>Perfil</th><th>Status</th><th>Cadastro</th><th>Ações</th></tr></thead>
-                    <tbody>
-                    @foreach (var usuario in Model)
+            string tipo = usuario.Administrador != null && usuario.Cliente == null ? "Administrador" : usuario.Cliente != null && usuario.Administrador == null ? "Cliente" : "Inconsistente";
+            <tr>
+                <td><div class="celula-imagem">
+                    @if (!string.IsNullOrWhiteSpace(usuario.CaminhoFoto))
+                    { <img class="miniatura redonda" src="@Url.Content(usuario.CaminhoFoto)" alt="" loading="lazy" /> }
+                    else
+                    { <span class="miniatura redonda miniatura-vazia" aria-hidden="true">@(string.IsNullOrWhiteSpace(usuario.Nome) ? "?" : usuario.Nome.Trim()[0].ToString().ToUpperInvariant())</span> }
+                    <strong>@usuario.Nome</strong>
+                </div></td>
+                <td>@(usuario.NomeExibicao ?? "—")</td>
+                <td>@usuario.Email</td>
+                <td><span class="etiqueta">@tipo</span></td>
+                <td><span class="etiqueta @(usuario.Excluido ? "etiqueta-inativa" : "etiqueta-ativa")">@(usuario.Excluido ? "Excluído" : "Ativo")</span></td>
+                <td>@usuario.DataCadastro.ToString("dd/MM/yyyy")</td>
+                <td>
+                    @if (!usuario.Excluido)
                     {
-                        string tipo = usuario.Administrador != null && usuario.Cliente == null ? "Administrador" : usuario.Cliente != null && usuario.Administrador == null ? "Cliente" : "Inconsistente";
-                        <tr>
-                            <td><div class="mu-person">
-                                @if (!string.IsNullOrWhiteSpace(usuario.CaminhoFoto))
-                                { <img class="mu-avatar" src="@Url.Content(usuario.CaminhoFoto)" alt="" loading="lazy" /> }
-                                else
-                                { <span class="mu-avatar" aria-hidden="true">@(string.IsNullOrWhiteSpace(usuario.Nome) ? "?" : usuario.Nome.Trim()[0].ToString().ToUpperInvariant())</span> }
-                                <div><strong>@usuario.Nome</strong><small>@usuario.Email</small></div>
-                            </div></td>
-                            <td>@tipo</td>
-                            <td><span class="mu-status @(usuario.Excluido ? "mu-inactive" : "mu-active-status")">@(usuario.Excluido ? "Excluído" : "Ativo")</span></td>
-                            <td>@usuario.DataCadastro.ToString("dd/MM/yyyy")</td>
-                            <td>
-                                @if (!usuario.Excluido)
-                                {
-                                    <div class="mu-row-actions">
-                                        @if (tipo != "Inconsistente")
-                                        { <a asp-action="Editar" asp-route-id="@usuario.IdUsuario" class="mu-edit">Editar</a> }
-                                        <form asp-action="Excluir" asp-route-id="@usuario.IdUsuario" method="post" data-confirm="Deseja excluir esta conta? O usuário não poderá mais entrar.">
-                                            <button type="submit" class="mu-delete">Excluir</button>
-                                        </form>
-                                    </div>
-                                }
-                                else { <span class="mu-muted">—</span> }
-                            </td>
-                        </tr>
+                        <div class="acoes">
+                            @if (tipo != "Inconsistente")
+                            { <a asp-action="Editar" asp-route-id="@usuario.IdUsuario" class="botao botao-menor">Editar</a> }
+                            <form asp-action="Excluir" asp-route-id="@usuario.IdUsuario" method="post" data-confirm="Deseja excluir esta conta? O usuário não poderá mais entrar.">
+                                <button type="submit" class="botao botao-menor botao-perigo">Excluir</button>
+                            </form>
+                        </div>
                     }
-                    @if (!Model.Any())
-                    { <tr><td colspan="5" class="mu-empty">Nenhum usuário encontrado.</td></tr> }
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </main>
+                    else { <span class="texto-suave">—</span> }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        { <tr><td colspan="7" class="vazio">Nenhum usuário encontrado.</td></tr> }
+        </tbody>
+    </table>
 </div>
-@section Scripts { <script src="~/js/usuarios.js" asp-append-version="true"></script> }
+
+@section Scripts {
+    <script src="~/js/usuarios.js" asp-append-version="true"></script>
+}

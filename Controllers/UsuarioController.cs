@@ -9,7 +9,7 @@ using MusicHub_MVC.ViewModels;
 
 namespace MusicHub_MVC.Controllers;
 
-//[Authorize(Roles = "Administrador")]
+[Authorize(Roles = "Administrador")]
 public class UsuarioController : Controller
 {
     private readonly AppDbContext _context;
@@ -24,7 +24,6 @@ public class UsuarioController : Controller
         _passwordHasher = passwordHasher;
     }
 
-    // READ: carrega os relacionamentos e aplica filtros antes de executar a consulta.
     [HttpGet]
     public async Task<IActionResult> Index(string? busca, string? tipoUsuario, bool? excluido)
     {
@@ -34,8 +33,8 @@ public class UsuarioController : Controller
             .AsQueryable();
 
         ViewBag.Total = await _context.Usuario.CountAsync();
-        ViewBag.Administradores = await _context.Usuario.CountAsync(u => u.Administrador != null);
-        ViewBag.Clientes = await _context.Usuario.CountAsync(u => u.Cliente != null);
+        ViewBag.Administradores = await _context.Usuario.CountAsync(u => u.Administrador != null && u.Cliente == null);
+        ViewBag.Clientes = await _context.Usuario.CountAsync(u => u.Cliente != null && u.Administrador == null);
         ViewBag.Busca = busca;
         ViewBag.TipoUsuario = tipoUsuario;
         ViewBag.Excluido = excluido;
@@ -47,9 +46,9 @@ public class UsuarioController : Controller
                 || (u.NomeExibicao != null && u.NomeExibicao.Contains(busca)));
         }
         if (tipoUsuario == "Administrador")
-            consulta = consulta.Where(u => u.Administrador != null);
+            consulta = consulta.Where(u => u.Administrador != null && u.Cliente == null);
         else if (tipoUsuario == "Cliente")
-            consulta = consulta.Where(u => u.Cliente != null);
+            consulta = consulta.Where(u => u.Cliente != null && u.Administrador == null);
 
         if (excluido.HasValue)
             consulta = consulta.Where(u => u.Excluido == excluido.Value);
@@ -57,7 +56,6 @@ public class UsuarioController : Controller
         return View(await consulta.OrderBy(u => u.Nome).ToListAsync());
     }
 
-    // CREATE: exibe o formulário vazio.
     [HttpGet]
     public IActionResult Cadastrar() => View(new CadastrarUsuarioViewModel());
 
@@ -69,7 +67,9 @@ public class UsuarioController : Controller
             ModelState.AddModelError("TipoUsuario", "Selecione um perfil válido.");
 
         ValidarPerfil(model.TipoUsuario, model.Nome, model.DataNascimento);
+        if (!ModelState.IsValid) return View(model);
         await ValidarFoto(model.Foto);
+        if (!ModelState.IsValid) return View(model);
 
         if (await _context.Usuario.AnyAsync(u => u.Email == (model.Email ?? string.Empty).Trim()))
             ModelState.AddModelError("Email", "Este e-mail já está cadastrado.");
@@ -84,7 +84,6 @@ public class UsuarioController : Controller
         };
         usuario.Senha = _passwordHasher.HashPassword(usuario, model.Senha);
 
-        // A chave do perfil é a mesma chave do usuário. O EF Core resolve o vínculo.
         if (model.TipoUsuario == "Cliente")
             usuario.Cliente = new Cliente { IdClienteNavigation = usuario,
                 Celular = model.Celular?.Trim(), DataNascimento = model.DataNascimento };
@@ -103,7 +102,7 @@ public class UsuarioController : Controller
         catch (DbUpdateException)
         {
             RemoverFoto(novaFoto);
-            ModelState.AddModelError("", "Não foi possível salvar. Verifique se o e-mail já existe.");
+            ModelState.AddModelError("", "Não foi possível salvar o usuário. Confira os dados e tente novamente.");
             return View(model);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -116,7 +115,6 @@ public class UsuarioController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // UPDATE: busca o registro e preenche apenas os campos editáveis.
     [HttpGet]
     public async Task<IActionResult> Editar(int id)
     {
@@ -135,7 +133,7 @@ public class UsuarioController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Editar(int id, EditarUsuarioViewModel model)
+    public async Task<IActionResult> Editar([FromRoute] int id, EditarUsuarioViewModel model)
     {
         if (id != model.IdUsuario) return BadRequest();
         var usuario = await BuscarUsuario(id);
@@ -146,7 +144,9 @@ public class UsuarioController : Controller
         model.CaminhoFoto = usuario.CaminhoFoto;
 
         ValidarPerfil(perfil, model.Nome, model.DataNascimento);
+        if (!ModelState.IsValid) return View(model);
         await ValidarFoto(model.Foto);
+        if (!ModelState.IsValid) return View(model);
         if (await _context.Usuario.AnyAsync(u => u.Email == (model.Email ?? string.Empty).Trim() && u.IdUsuario != id))
             ModelState.AddModelError("Email", "Este e-mail já está cadastrado.");
         if (!ModelState.IsValid) return View(model);
@@ -188,28 +188,39 @@ public class UsuarioController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // DELETE lógico: mantém os registros e relacionamentos no banco.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Excluir(int id)
+    public async Task<IActionResult> Excluir([FromRoute] int id)
     {
-        var usuario = await BuscarUsuario(id);
-        if (usuario == null) return NotFound();
-        if (usuario.Excluido) return RedirectToAction(nameof(Index));
-
         if (User.FindFirstValue(ClaimTypes.NameIdentifier) == id.ToString())
         {
             TempData["Erro"] = "Você não pode excluir a própria conta.";
             return RedirectToAction(nameof(Index));
         }
-        if (usuario.Administrador != null && !await _context.Usuario.AnyAsync(u =>
-            u.IdUsuario != id && !u.Excluido && u.Administrador != null))
+
+        try
         {
-            TempData["Erro"] = "Mantenha pelo menos um administrador ativo.";
+            await using var transacao = await _context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
+            var usuario = await BuscarUsuario(id);
+            if (usuario == null) return NotFound();
+            if (usuario.Excluido) return RedirectToAction(nameof(Index));
+
+            if (ObterPerfil(usuario) == "Administrador" && !await _context.Usuario.AnyAsync(u =>
+                u.IdUsuario != id && !u.Excluido && u.Administrador != null && u.Cliente == null))
+            {
+                TempData["Erro"] = "Mantenha pelo menos um administrador ativo.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            usuario.Excluido = true;
+            await _context.SaveChangesAsync();
+            await transacao.CommitAsync();
+        }
+        catch (Exception ex) when (ex is DbUpdateException or System.Data.Common.DbException)
+        {
+            TempData["Erro"] = "Não foi possível excluir o usuário. Tente novamente.";
             return RedirectToAction(nameof(Index));
         }
-        usuario.Excluido = true;
-        await _context.SaveChangesAsync();
         TempData["Sucesso"] = "Usuário excluído com sucesso.";
         return RedirectToAction(nameof(Index));
     }
@@ -233,7 +244,6 @@ public class UsuarioController : Controller
             ModelState.AddModelError("DataNascimento", "Informe uma data de nascimento anterior a hoje.");
     }
 
-    // Validação no servidor: tamanho, extensão e assinatura básica do arquivo.
     private async Task ValidarFoto(IFormFile? foto)
     {
         if (foto == null) return;
@@ -256,7 +266,6 @@ public class UsuarioController : Controller
         if (!valida) ModelState.AddModelError("Foto", "Selecione uma imagem JPG, PNG ou WebP válida.");
     }
 
-    // Nome aleatório evita sobrescrever outros arquivos ou aceitar caminhos do navegador.
     private async Task<string?> SalvarFoto(IFormFile? foto)
     {
         if (foto == null) return null;
@@ -277,7 +286,6 @@ public class UsuarioController : Controller
         return "/imgs/usuarios/" + nome;
     }
 
-    // Remove apenas arquivos com o padrão de nome criado por este módulo.
     private void RemoverFoto(string? caminho)
     {
         const string prefixo = "/imgs/usuarios/";
@@ -285,7 +293,7 @@ public class UsuarioController : Controller
         var nome = caminho[prefixo.Length..];
         if (nome != Path.GetFileName(nome) || !Guid.TryParseExact(Path.GetFileNameWithoutExtension(nome), "N", out _)) return;
         try { System.IO.File.Delete(Path.Combine(_environment.WebRootPath, "imgs", "usuarios", nome)); }
-        catch (IOException) { /* Uma falha de limpeza não deve desfazer o cadastro. */ }
-        catch (UnauthorizedAccessException) { /* Verifique as permissões da pasta. */ }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 }
