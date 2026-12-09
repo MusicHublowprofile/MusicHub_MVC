@@ -1,0 +1,147 @@
+.artistas-admin .filtros {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.artistas-admin .filtro-busca { flex: 1 1 230px; }
+
+.artistas-admin .grade-catalogo {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 196px), 1fr));
+    grid-auto-rows: 1fr;
+    gap: 16px;
+}
+
+.artistas-admin .card-artista {
+    display: grid;
+    min-width: 0;
+    min-height: 210px;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    align-items: center;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--linha);
+    border-radius: 11px;
+    background: var(--painel);
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.artistas-admin .card-artista:hover { background: var(--hover); }
+.artistas-admin .card-artista h2 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 1rem;
+}
+
+.artistas-admin .capa {
+    display: block;
+    width: min(100%, 100px);
+    aspect-ratio: 1;
+    object-fit: cover;
+    background: var(--cinza-grafite);
+}
+
+.artistas-admin .redonda { border-radius: 50%; }
+.artistas-admin .capa-vazia {
+    display: grid;
+    place-items: center;
+    color: var(--secundario);
+    font-size: 2rem;
+}
+
+.artistas-admin .perfil-artista {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 24px;
+    overflow-wrap: anywhere;
+}
+
+.artistas-admin .perfil-artista .capa { width: 100%; }
+.artistas-admin .ouvintes-artista { display: grid; gap: 3px; margin: 10px 0 18px; }
+.artistas-admin .ouvintes-artista dt { font-size: .875rem; }
+.artistas-admin .ouvintes-artista dd { margin: 0; font-weight: 600; }
+.artistas-admin .ouvintes-artista dd.texto-suave { font-weight: 400; }
+
+.artistas-admin .dados-artista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.artistas-admin .dados-artista h2 { margin-bottom: 8px; font-size: 1.1rem; }
+.artistas-admin .dados-artista p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.artistas-admin .formulario { max-width: 840px; display: grid; gap: 19px; }
+.artistas-admin .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.artistas-admin .campo { display: grid; align-content: start; min-width: 0; gap: 6px; }
+.artistas-admin .campo-largo { grid-column: 1 / -1; }
+.artistas-admin .campo label { font-size: .875rem; font-weight: 700; }
+
+.artistas-admin .campo :is(input, textarea) {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid var(--contorno);
+    border-radius: 7px;
+    background: var(--cinza-escuro);
+    color: var(--texto);
+    font: inherit;
+}
+
+.artistas-admin input::placeholder { color: var(--secundario); }
+.artistas-admin textarea { min-height: 94px; resize: vertical; }
+.artistas-admin .upload { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.artistas-admin .upload .campo { flex: 1 1 200px; }
+
+.artistas-admin .previa {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    flex: 0 0 88px;
+    overflow: hidden;
+    border: 1px dashed var(--contorno);
+    background: var(--cinza-grafite);
+    color: var(--secundario);
+    font-size: 1.8rem;
+}
+
+.artistas-admin .previa img { width: 100%; height: 100%; object-fit: cover; }
+
+.artistas-admin input::file-selector-button {
+    padding: 4px 8px;
+    margin-right: 8px;
+    border: 1px solid var(--contorno);
+    border-radius: 6px;
+    background: var(--hover);
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.artistas-admin .ajuda { font-size: .8rem; color: var(--secundario); }
+.artistas-admin .erro { font-size: .875rem; color: var(--erro); }
+.artistas-admin .campo .input-validation-error { border-color: var(--erro); }
+.artistas-admin .status:not(:empty) { margin: 0 0 16px; }
+.artistas-admin .status.erro { color: var(--erro); }
+
+@media (max-width: 560px) {
+    .artistas-admin .grade-catalogo { grid-template-columns: repeat(auto-fill, minmax(min(100%, 156px), 1fr)); gap: 12px; }
+    .artistas-admin .card-artista { padding-inline: 10px; }
+    .artistas-admin .perfil-artista { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; }
+    .artistas-admin .perfil-artista .capa { width: 120px; }
+    .artistas-admin .dados-artista { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .artistas-admin .campos { grid-template-columns: minmax(0, 1fr); }
+    .artistas-admin .formulario { gap: 14px; }
+}
