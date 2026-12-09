@@ -46,6 +46,8 @@ public class HomeController : Controller
 
     public IActionResult Privacy() => View();
 
+    public IActionResult Sobre() => View();
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error() => View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
 }

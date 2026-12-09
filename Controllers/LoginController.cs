@@ -46,12 +46,13 @@ public class LoginController : Controller
             return RedirectToAction("Index", "Home");
 
         
+        string nome = model.Nome?.Trim() ?? string.Empty;
         if (model.SouAdministrador)
         {
             if (!CodigoValido(model.CodigoAdministrador))
                 ModelState.AddModelError(nameof(model.CodigoAdministrador), "Código administrativo inválido ou cadastro administrativo indisponível.");
 
-            if (model.Nome?.Trim().Length > 50)
+            if (nome.Length > 50)
                 ModelState.AddModelError(nameof(model.Nome), "O nome de administrador deve ter até 50 caracteres.");
         }
         else if (model.DataNascimento.HasValue && model.DataNascimento.Value > DateOnly.FromDateTime(DateTime.Today))
@@ -70,7 +71,7 @@ public class LoginController : Controller
 
         var usuario = new Usuario
         {
-            Nome = model.Nome.Trim(),
+            Nome = nome,
             Email = email,
             NomeExibicao = string.IsNullOrWhiteSpace(model.NomeExibicao) ? null : model.NomeExibicao.Trim(),
             DataCadastro = DateTime.Now,

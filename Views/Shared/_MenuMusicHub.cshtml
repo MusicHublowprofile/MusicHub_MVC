@@ -4,16 +4,17 @@
     var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
     bool Existe(string controller, string action = "Index") => Acoes.ActionDescriptors.Items
         .OfType<ControllerActionDescriptor>().Any(a => a.ControllerName == controller && a.ActionName == action);
+    var sobre = controllerAtual == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Sobre";
     var admin = User.IsInRole("Administrador");
     var cliente = User.IsInRole("Cliente");
-    
+
     var modulos = new[] { ("Usuario", "Usuários", "◉"), ("Artista", "Gerenciar artistas", "♩"), ("Album", "Álbuns", "▣"), ("Musica", "Músicas e gêneros", "♫") };
 }
 <aside class="menu" aria-label="Menu principal">
     <a class="marca" asp-controller="Home" asp-action="Index"><img src="~/imgs/musichub-visual/logo.svg" alt="" /><span>MusicHub</span></a>
     <nav class="navegacao" aria-label="Explorar">
         <p class="nav-titulo">Explorar</p>
-        <a class="nav-link" asp-controller="Home" asp-action="Index" aria-current="@(controllerAtual == "Home" && !admin ? "page" : null)"><span class="nav-icone" aria-hidden="true">⌂</span>Início</a>
+        <a class="nav-link" asp-controller="Home" asp-action="Index" aria-current="@(controllerAtual == "Home" && !sobre && !admin ? "page" : null)"><span class="nav-icone" aria-hidden="true">⌂</span>Início</a>
         @if (cliente)
         {
             if (Existe("Playlist"))
@@ -21,12 +22,13 @@
             else { <span class="nav-link" aria-disabled="true"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</span> }
             <span class="nav-link" aria-disabled="true" title="Disponível no módulo de playlists e favoritos"><span class="nav-icone" aria-hidden="true">♡</span>Músicas curtidas</span>
         }
+        <a class="nav-link" asp-controller="Home" asp-action="Sobre" aria-current="@(sobre ? "page" : null)"><span class="nav-icone" aria-hidden="true">ⓘ</span>Sobre nós</a>
     </nav>
     @if (admin)
     {
         <nav class="navegacao" aria-label="Administração">
             <p class="nav-titulo">Administração</p>
-            <a class="nav-link" asp-controller="Home" asp-action="Index" aria-current="@(controllerAtual == "Home" ? "page" : null)"><span class="nav-icone" aria-hidden="true">▦</span>Visão geral</a>
+            <a class="nav-link" asp-controller="Home" asp-action="Index" aria-current="@(controllerAtual == "Home" && !sobre ? "page" : null)"><span class="nav-icone" aria-hidden="true">▦</span>Visão geral</a>
             @foreach (var modulo in modulos)
             {
                 if (Existe(modulo.Item1))
@@ -35,11 +37,18 @@
             }
         </nav>
     }
-    <nav class="navegacao menu-rodape" aria-label="Conta">
-        @if (User.Identity?.IsAuthenticated == true)
-        {
-            <form asp-controller="Login" asp-action="Logout" method="post"><button type="submit" class="nav-link"><span class="nav-icone" aria-hidden="true">↗</span>Sair</button></form>
-        }
-        else { <a class="nav-link" asp-controller="Login" asp-action="Index">Entrar</a> }
-    </nav>
+    @if (User.Identity?.IsAuthenticated == true && Existe("Login", "Logout"))
+    {
+        <nav class="navegacao menu-rodape" aria-label="Conta">
+            <form asp-controller="Login" asp-action="Logout" method="post">
+                <button type="submit" class="nav-link"><span class="nav-icone" aria-hidden="true">↗</span>Sair</button>
+            </form>
+        </nav>
+    }
+    else if (User.Identity?.IsAuthenticated != true && Existe("Login"))
+    {
+        <nav class="navegacao menu-rodape" aria-label="Conta">
+            <a class="nav-link" asp-controller="Login" asp-action="Index">Entrar</a>
+        </nav>
+    }
 </aside>

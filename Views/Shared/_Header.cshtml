@@ -1,0 +1,37 @@
+@{
+    var administrador = User.IsInRole("Administrador");
+    var cliente = User.IsInRole("Cliente");
+    var emUsuarios = ViewContext.RouteData.Values["controller"]?.ToString() == "Usuario";
+}
+@if (cliente && Model is MusicHub_MVC.ViewModels.HomeViewModel home)
+{
+    <header class="topo topo-figma">
+        <div class="identidade-figma"><a asp-controller="Home" asp-action="Index"><img src="~/imgs/musichub-visual/marca-home.svg" alt="MusicHub" /></a></div>
+        <form asp-controller="Home" asp-action="Index" method="get" class="busca-figma" role="search"><label class="so-leitor" for="busca">Pesquisar</label><input type="search" id="busca" name="busca" value="@home.Busca" placeholder="Pesquisar" /><button type="submit" aria-label="Buscar"><span class="lupa-figma" aria-hidden="true"></span></button></form>
+        <div class="perfil-nav"><span class="atalho-perfil">@User.Identity?.Name</span></div>
+    </header>
+}
+else
+{
+    <header class="topo">
+        <p class="percurso">
+            @if (administrador)
+            {
+                <a asp-controller="Home" asp-action="Index">Administração</a>
+                <span aria-hidden="true">/</span>
+            }
+            @if (emUsuarios && ViewContext.RouteData.Values["action"]?.ToString() != "Index")
+            {
+                <a asp-controller="Usuario" asp-action="Index">Usuários</a>
+                <span aria-hidden="true">/</span>
+            }
+            @(Model is MusicHub_MVC.ViewModels.HomeViewModel && administrador ? "Visão geral" : ViewData["Title"])
+        </p>
+        @if (administrador || cliente)
+        {
+            <div class="perfil-nav">
+                <span class="etiqueta etiqueta-ativa">@(administrador ? "Administrador" : "Cliente")</span>
+            </div>
+        }
+    </header>
+}

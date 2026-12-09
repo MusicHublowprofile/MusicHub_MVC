@@ -49,7 +49,6 @@ body{
     color: var(--gelo-branco);
 }
 
-/* Cores de navegação, ações e estados das telas internas */
 .app {
     --fundo: var(--preto-profundo);
     --painel: var(--cinza-escuro);
@@ -103,7 +102,6 @@ body{
 }
 .app .pular:focus { top: 12px; }
 
-/* Navegação */
 .app .menu {
     width: var(--menu);
     position: fixed;
@@ -230,7 +228,6 @@ body{
 .app .rodape a:hover { text-decoration: underline; }
 .app .botao:disabled { opacity: .55; cursor: default; }
 
-/* Cabeçalho, busca e rodapé das telas com referência visual. */
 .app.tela-figma .corpo {
     container-type: inline-size;
 }
@@ -526,7 +523,6 @@ body{
     }
 }
 
-/* Ajustes de integração MVC, comuns a todas as telas. */
 .app .nav-link[aria-disabled="true"] { opacity: .5; cursor: default; }
 .app .nav-link[type="submit"] { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; }
 .app .nav-link[type="submit"]:hover { background: var(--hover); }
@@ -537,3 +533,11 @@ body{
 .app .mensagem { margin: 0 0 14px; padding: 12px; border: 1px solid var(--linha); border-radius: 8px; }
 .app .mensagem.erro { color: var(--erro); }
 .app .mensagem.sucesso { color: #a5e6b6; }
+
+.app:not(.tela-figma) .rodape-figma {
+    margin: 40px 0 0;
+    padding: clamp(16px, 4vw, 42px);
+}
+
+.app:not(.tela-figma) .rodape-figma nav { font-size: .875rem; }
+.app:not(.tela-figma) .rodape-figma h2 { font-size: .95rem; }

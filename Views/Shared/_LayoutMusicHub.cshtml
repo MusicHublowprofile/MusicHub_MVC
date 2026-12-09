@@ -11,7 +11,13 @@
 <body class="app @(ViewData["ClasseBody"])">
     <a class="pular" href="#conteudo">Ir para o conteúdo</a>
     <partial name="_MenuMusicHub" />
-    <div class="corpo">@RenderBody()</div>
+    <div class="corpo">
+        <partial name="_Header" />
+        <main class="conteudo" id="conteudo" tabindex="-1">
+            @RenderBody()
+            <partial name="_Footer" />
+        </main>
+    </div>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

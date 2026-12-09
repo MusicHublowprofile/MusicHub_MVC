@@ -29,7 +29,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.SlidingExpiration = false;
 
-        
         options.Events.OnValidatePrincipal = async context =>
         {
             var principal = context.Principal;
@@ -56,7 +55,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     });
 
 builder.Services.AddAuthorization();
-
 
 builder.Services.AddRateLimiter(options =>
 {
@@ -85,7 +83,6 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
-
 
 app.MapControllerRoute(name: "entrada", pattern: "",
     defaults: new { controller = "Login", action = "Cadastro" });
