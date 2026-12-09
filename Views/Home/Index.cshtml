@@ -1,17 +1,12 @@
 @model MusicHub_MVC.ViewModels.HomeViewModel
 @using System.Globalization
-@using Microsoft.AspNetCore.Mvc.Controllers
-@inject Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorCollectionProvider Acoes
 @inject IWebHostEnvironment Ambiente
 @{
     Layout = "~/Views/Shared/_LayoutMusicHub.cshtml";
     ViewData["Title"] = "Início";
-    bool admin = User.IsInRole("Administrador");
-    ViewData["ClasseBody"] = admin ? "" : "tela-figma tela-perfil";
-    bool Existe(string controller) => Acoes.ActionDescriptors.Items.OfType<ControllerActionDescriptor>().Any(a => a.ControllerName == controller && a.ActionName == "Cadastrar");
+    ViewData["ClasseBody"] = "tela-figma tela-perfil";
     var pesquisando = !string.IsNullOrWhiteSpace(Model.Busca);
     var cultura = CultureInfo.GetCultureInfo("pt-BR");
-    var cadastros = new[] { ("Usuario", "usuário"), ("Artista", "artista"), ("Album", "álbum"), ("Musica", "música") };
 
     string? ImagemLocal(string? caminho)
     {
@@ -22,90 +17,70 @@
     }
 }
 @section Styles {
-    @if (admin) { <link rel="stylesheet" href="~/css/painel-musichub.css" asp-append-version="true" /> }
-    else { <link rel="stylesheet" href="~/css/home-perfil-musichub.css" asp-append-version="true" /> }
+    <link rel="stylesheet" href="~/css/home-perfil-musichub.css" asp-append-version="true" />
 }
-@if (admin)
-{
-    <header class="cabecalho-pagina"><div><h1>Painel administrativo</h1><p class="texto-suave">Acompanhe os usuários e organize o catálogo do MusicHub.</p></div></header>
-    <div class="grade">
-        <article class="card card-resumo"><h2>Usuários ativos</h2><p class="card-numero">@Model.TotalUsuarios</p></article>
-        <article class="card card-resumo"><h2>Artistas</h2><p class="card-numero">@Model.TotalArtistas</p></article>
-        <article class="card card-resumo"><h2>Álbuns</h2><p class="card-numero">@Model.TotalAlbuns</p></article>
-        <article class="card card-resumo"><h2>Músicas</h2><p class="card-numero">@Model.TotalMusicas</p></article>
-    </div>
-    <section class="secao"><h2>Cadastros rápidos</h2><div class="painel acoes">
-        @foreach (var cadastro in cadastros)
+
+<section class="banner-perfil banner-catalogo"><div class="continuar-perfil"><h1>Bem-vindo, @User.Identity?.Name</h1><p>Descubra novas músicas e encontre seus artistas favoritos.</p></div></section>
+@if (pesquisando) { <p class="vazio resultado-busca">Resultados para “@Model.Busca” · <a asp-action="Index">Limpar busca</a></p> }
+<section class="secao secao-figma secao-artistas">
+    <h2>@(pesquisando ? "Artistas" : "Artistas em alta")</h2>
+    @if (Model.Artistas.Count == 0) { <p class="vazio">Nenhum artista encontrado.</p> }
+    <div class="grade grade-artistas-figma">
+        @foreach (var artista in Model.Artistas)
         {
-            if (Existe(cadastro.Item1)) { <a asp-controller="@cadastro.Item1" asp-action="Cadastrar" class="botao botao-secundario">+ Adicionar @cadastro.Item2</a> }
-            else { <button type="button" disabled class="botao botao-secundario" title="Disponível após integração do módulo">+ Adicionar @cadastro.Item2</button> }
-        }
-    </div></section>
-}
-else
-{
-    <section class="banner-perfil banner-catalogo"><div class="continuar-perfil"><h1>Bem-vindo, @User.Identity?.Name</h1><p>Descubra novas músicas e encontre seus artistas favoritos.</p></div></section>
-    @if (pesquisando) { <p class="vazio resultado-busca">Resultados para “@Model.Busca” · <a asp-action="Index">Limpar busca</a></p> }
-    <section class="secao secao-figma secao-artistas">
-        <h2>@(pesquisando ? "Artistas" : "Artistas em alta")</h2>
-        @if (Model.Artistas.Count == 0) { <p class="vazio">Nenhum artista encontrado.</p> }
-        <div class="grade grade-artistas-figma">
-            @foreach (var artista in Model.Artistas)
-            {
-                var foto = ImagemLocal(artista.CaminhoImagem);
-                <article class="card card-artista">
-                    <div class="retrato-artista">
-                        @if (foto != null)
-                        {
-                            <img class="capa redonda" src="@foto" alt="@artista.Nome" loading="lazy" />
-                        }
-                        else
-                        {
-                            <div class="capa redonda capa-placeholder" aria-hidden="true">♩</div>
-                        }
-                    </div>
-                    <h3>@artista.Nome</h3>
-                    @if (artista.OuvindoAgora > 0)
+            var foto = ImagemLocal(artista.CaminhoImagem);
+            <article class="card card-artista">
+                <div class="retrato-artista">
+                    @if (foto != null)
                     {
-                        <p class="texto-suave texto-pequeno">@artista.OuvindoAgora.ToString("N0", cultura) @(artista.OuvindoAgora == 1 ? "ouvinte registrado" : "ouvintes registrados")</p>
+                        <img class="capa redonda" src="@foto" alt="@artista.Nome" loading="lazy" />
                     }
                     else
                     {
-                        <p class="texto-suave texto-pequeno">Artista</p>
+                        <div class="capa redonda capa-placeholder" aria-hidden="true">♩</div>
                     }
-                </article>
-            }
-        </div>
-    </section>
-    <section class="secao secao-figma secao-musicas">
-        <h2>@(pesquisando ? "Álbuns" : "Álbuns em destaque")</h2>
-        @if (Model.Albuns.Count == 0) { <p class="vazio">Nenhum álbum encontrado.</p> }
-        <div class="grade grade-musicas-figma">
-            @foreach (var album in Model.Albuns)
-            {
-                var capa = ImagemLocal(album.CaminhoImagem);
-                <article class="card card-musica-figma">
-                    @if (capa != null) { <img class="capa" src="@capa" alt="" loading="lazy" /> }
-                    else { <div class="capa capa-placeholder" aria-hidden="true">▣</div> }
-                    <h3>@album.Titulo</h3><p class="texto-suave texto-pequeno">@album.IdArtistaNavigation.Nome</p>
-                </article>
-            }
-        </div>
-    </section>
-    <section class="secao secao-figma secao-musicas">
-        <h2>@(pesquisando ? "Músicas" : "Músicas em destaque")</h2>
-        @if (Model.Musicas.Count == 0) { <p class="vazio">Nenhuma música encontrada.</p> }
-        <div class="grade grade-musicas-figma">
-            @foreach (var musica in Model.Musicas)
-            {
-                var capa = ImagemLocal(musica.CaminhoImagem)
-                    ?? ImagemLocal(musica.IdAlbumNavigation?.CaminhoImagem);
-                <article class="card card-musica-figma">
-                    @if (capa != null) { <img class="capa" src="@capa" alt="" loading="lazy" /> }
-                    else { <div class="capa capa-placeholder" aria-hidden="true">♫</div> }
-                    <h3>@musica.Nome</h3><p class="texto-suave texto-pequeno">@musica.IdArtistaNavigation.Nome</p>
-                </article>
-            }
-        </div>
-    </section>
-}
+                </div>
+                <h3>@artista.Nome</h3>
+                @if (artista.OuvindoAgora > 0)
+                {
+                    <p class="texto-suave texto-pequeno">@artista.OuvindoAgora.ToString("N0", cultura) @(artista.OuvindoAgora == 1 ? "ouvinte registrado" : "ouvintes registrados")</p>
+                }
+                else
+                {
+                    <p class="texto-suave texto-pequeno">Artista</p>
+                }
+            </article>
+        }
+    </div>
+</section>
+<section class="secao secao-figma secao-musicas">
+    <h2>@(pesquisando ? "Álbuns" : "Álbuns em destaque")</h2>
+    @if (Model.Albuns.Count == 0) { <p class="vazio">Nenhum álbum encontrado.</p> }
+    <div class="grade grade-musicas-figma">
+        @foreach (var album in Model.Albuns)
+        {
+            var capa = ImagemLocal(album.CaminhoImagem);
+            <article class="card card-musica-figma">
+                @if (capa != null) { <img class="capa" src="@capa" alt="" loading="lazy" /> }
+                else { <div class="capa capa-placeholder" aria-hidden="true">▣</div> }
+                <h3>@album.Titulo</h3><p class="texto-suave texto-pequeno">@album.IdArtistaNavigation.Nome</p>
+            </article>
+        }
+    </div>
+</section>
+<section class="secao secao-figma secao-musicas">
+    <h2>@(pesquisando ? "Músicas" : "Músicas em destaque")</h2>
+    @if (Model.Musicas.Count == 0) { <p class="vazio">Nenhuma música encontrada.</p> }
+    <div class="grade grade-musicas-figma">
+        @foreach (var musica in Model.Musicas)
+        {
+            var capa = ImagemLocal(musica.CaminhoImagem)
+                ?? ImagemLocal(musica.IdAlbumNavigation?.CaminhoImagem);
+            <article class="card card-musica-figma">
+                @if (capa != null) { <img class="capa" src="@capa" alt="" loading="lazy" /> }
+                else { <div class="capa capa-placeholder" aria-hidden="true">♫</div> }
+                <h3>@musica.Nome</h3><p class="texto-suave texto-pequeno">@musica.IdArtistaNavigation.Nome</p>
+            </article>
+        }
+    </div>
+</section>

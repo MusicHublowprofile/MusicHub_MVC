@@ -3,7 +3,16 @@
     var cliente = User.IsInRole("Cliente");
     var emUsuarios = ViewContext.RouteData.Values["controller"]?.ToString() == "Usuario";
 }
-@if (cliente && Model is MusicHub_MVC.ViewModels.HomeViewModel home)
+@if (ViewData["LayoutAutenticacao"] is true)
+{
+    <header class="auth-cabecalho">
+        <a class="auth-marca" asp-controller="Login" asp-action="Cadastro">
+            <img src="~/imgs/musichub-visual/logo.svg" alt="" />
+            <span>MusicHub</span>
+        </a>
+    </header>
+}
+else if (Model is MusicHub_MVC.ViewModels.HomeViewModel home)
 {
     <header class="topo topo-figma">
         <div class="identidade-figma"><a asp-controller="Home" asp-action="Index"><img src="~/imgs/musichub-visual/marca-home.svg" alt="MusicHub" /></a></div>
@@ -17,7 +26,7 @@ else
         <p class="percurso">
             @if (administrador)
             {
-                <a asp-controller="Home" asp-action="Index">Administração</a>
+                <a asp-controller="Home" asp-action="Index">Início</a>
                 <span aria-hidden="true">/</span>
             }
             @if (emUsuarios && ViewContext.RouteData.Values["action"]?.ToString() != "Index")
@@ -25,7 +34,7 @@ else
                 <a asp-controller="Usuario" asp-action="Index">Usuários</a>
                 <span aria-hidden="true">/</span>
             }
-            @(Model is MusicHub_MVC.ViewModels.HomeViewModel && administrador ? "Visão geral" : ViewData["Title"])
+            @ViewData["Title"]
         </p>
         @if (administrador || cliente)
         {

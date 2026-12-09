@@ -33,17 +33,32 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         {
             var principal = context.Principal;
             bool valido = false;
-            if (int.TryParse(principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int id))
+            if (principal?.Identity is ClaimsIdentity identidade
+                && int.TryParse(identidade.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int id))
             {
                 var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
                 var usuario = await db.Usuario.AsNoTracking()
-                    .Include(u => u.Administrador).Include(u => u.Cliente)
+                    .Select(u => new
+                    {
+                        u.IdUsuario,
+                        u.Excluido,
+                        u.Nome,
+                        u.Email,
+                        Administrador = u.Administrador != null,
+                        Cliente = u.Cliente != null
+                    })
                     .FirstOrDefaultAsync(u => u.IdUsuario == id && !u.Excluido);
-                if (usuario != null && principal != null)
+                if (usuario != null)
                 {
-                    bool admin = usuario.Administrador != null;
-                    bool cliente = usuario.Cliente != null;
-                    valido = admin != cliente && principal.IsInRole(admin ? "Administrador" : "Cliente");
+                    valido = usuario.Administrador != usuario.Cliente
+                        && principal.IsInRole(usuario.Administrador ? "Administrador" : "Cliente");
+
+                    if (valido)
+                    {
+                        // Reflete edições do cadastro nesta requisição, sem renovar a validade do cookie.
+                        AtualizarClaim(identidade, ClaimTypes.Name, usuario.Nome);
+                        AtualizarClaim(identidade, ClaimTypes.Email, usuario.Email);
+                    }
                 }
             }
             if (!valido)
@@ -91,3 +106,12 @@ app.MapControllerRoute(name: "default", pattern: "{controller}/{action=Index}/{i
     .WithStaticAssets();
 
 app.Run();
+
+static void AtualizarClaim(ClaimsIdentity identidade, string tipo, string valor)
+{
+    var claim = identidade.FindFirst(tipo);
+    if (claim?.Value == valor) return;
+
+    identidade.TryRemoveClaim(claim);
+    identidade.AddClaim(new Claim(tipo, valor));
+}

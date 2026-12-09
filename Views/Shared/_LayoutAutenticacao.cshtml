@@ -1,3 +1,6 @@
+@{
+    ViewData["LayoutAutenticacao"] = true;
+}
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -9,12 +12,7 @@
     <link rel="stylesheet" href="~/css/autenticacao.css" asp-append-version="true" />
 </head>
 <body class="app autenticacao">
-    <header class="auth-cabecalho">
-        <a class="auth-marca" asp-controller="Login" asp-action="Cadastro">
-            <img src="~/imgs/musichub-visual/logo.svg" alt="" />
-            <span>MusicHub</span>
-        </a>
-    </header>
+    <partial name="_Header" />
     <main class="auth-conteudo">
         <section class="painel auth-painel @(ViewData["AuthCadastro"] is true ? "auth-painel-cadastro" : null)">
             @RenderBody()
