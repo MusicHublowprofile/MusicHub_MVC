@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar música | MusicHub</title>
+    <link rel="icon" href="../imgs/Logo%20MH.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="~/css/global.css">
+    <link rel="stylesheet" href="~/css/editar-musica.css">
+</head>
+<body class="app">
+    <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+    <!-- Menu estático para visualização. No MVC, utilizar o layout e menu compartilhados. -->
+    <aside class="menu">
+        <a class="marca" asp-controller="Home" asp-action="Index">
+            <img src="../imgs/Logo%20MH.svg" alt="">
+            <span>MusicHub</span>
+        </a>
+        <nav class="navegacao" aria-label="Administração">
+            <p class="nav-titulo">Administração</p>
+            <a class="nav-link" asp-controller="Home" asp-action="Index"><span class="nav-icone" aria-hidden="true">▦</span>Visão geral</a>
+            <a class="nav-link" asp-controller="Usuario" asp-action="Index"><span class="nav-icone" aria-hidden="true">◉</span>Usuários</a>
+            <a class="nav-link" asp-controller="Artista" asp-action="Index"><span class="nav-icone" aria-hidden="true">♩</span>Gerenciar artistas</a>
+            <a class="nav-link" asp-controller="Album" asp-action="Index"><span class="nav-icone" aria-hidden="true">▣</span>Álbuns</a>
+            <a class="nav-link" asp-controller="Musicas" asp-action="Index"><span class="nav-icone" aria-hidden="true">♫</span>Músicas e gêneros</a>
+        </nav>
+    </aside>
+
+    <div class="corpo">
+        <header class="topo">
+            <p class="percurso"><a asp-controller="Home" asp-action="Index">Administração</a> <span aria-hidden="true">/</span> Editar música</p>
+            <div class="perfil-nav">
+                <span class="etiqueta etiqueta-ativa">Administrador</span>
+            </div>
+        </header>
+
+        <main class="conteudo" id="conteudo" tabindex="-1">
+            <!-- Apenas HTML: os botões de operação não enviam dados. Na integração, usar Actions POST, validação e antifalsificação. -->
+            <header class="cabecalho-pagina">
+                <div>
+                    <h1>Editar música</h1>
+                </div>
+
+            </header>
+            <!-- Formulário estático. Vincular ao ViewModel e à Action POST correspondente ao integrar ao MVC. -->
+            <form class="painel formulario" method="post" enctype="multipart/form-data">
+                <!-- ArquivoImagem é o arquivo; CaminhoImagem será armazenado no banco pelo Controller. -->
+                <input type="hidden" name="IdMusica" value="">
+                <div class="upload">
+                    <div class="previa"><img src="../imagens/birds.png" alt="Capa da música atual"></div>
+                    <div class="campo">
+                        <label for="ArquivoImagem">Capa da música</label>
+                        <input type="file" id="ArquivoImagem" name="ArquivoImagem" accept="image/*" aria-describedby="imagem-ajuda">
+                        <p class="ajuda" id="imagem-ajuda">Deixe vazio para manter a capa atual.</p>
+                    </div>
+                </div>
+                <div class="campos">
+                    <div class="campo campo-largo">
+                        <label for="Nome">Nome da música</label>
+                        <input type="text" id="Nome" name="Nome" maxlength="200" value="goosebumps" required>
+                    </div>
+                    <div class="campo">
+                        <label for="IdArtista">Artista</label>
+                        <!-- Opções de exemplo. Carregar artistas do banco e usar seus IDs reais. -->
+                        <select id="IdArtista" name="IdArtista" required>
+                            <option value="">Selecione um artista</option>
+                            <option value="1" selected>Travis Scott</option>
+                            <option value="2">Justin Bieber</option>
+                            <option value="3">Péricles</option>
+                            <option value="4">Matuê</option>
+                            <option value="5">Don Toliver</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="IdAlbum">Álbum</label>
+                        <!-- Carregar álbuns do artista selecionado; opção vazia representa single. -->
+                        <select id="IdAlbum" name="IdAlbum">
+                            <option value="">Single / Sem álbum</option>
+                            <option value="1">ASTROWORLD</option>
+                            <option value="2">UTOPIA</option>
+                            <option value="3" selected>Birds in the Trap Sing McKnight</option>
+                            <option value="4">Rodeo</option>
+                            <option value="5">Life of a DON</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label for="Numero_faixa">Número da faixa</label>
+                        <input type="number" id="Numero_faixa" name="Numero_faixa" value="9" min="1" step="1">
+                    </div>
+                    <div class="campo">
+                        <label for="Duracao_msc">Duração em segundos</label>
+                        <input type="number" id="Duracao_msc" name="Duracao_msc" value="243" min="1" step="1">
+                    </div>
+                    <div class="campo">
+                        <label for="Producao">Produção</label>
+                        <input type="text" id="Producao" name="Producao" maxlength="100" value="Cardo e Yung Exclusive">
+                    </div>
+                    <div class="campo">
+                        <label for="Idioma">Idioma</label>
+                        <input type="text" id="Idioma" name="Idioma" maxlength="50" value="Inglês">
+                    </div>
+                </div>
+                <fieldset class="grupo-campos">
+                    <legend>Gêneros</legend>
+                    <!-- IDs fictícios: gerar as opções pelo banco e recuperar os gêneros vinculados na edição. -->
+                    <div class="opcoes">
+                        <label><input type="checkbox" name="GenerosSelecionados" value="1" checked> Hip-hop</label>
+                        <label><input type="checkbox" name="GenerosSelecionados" value="2" checked> Trap</label>
+                        <label><input type="checkbox" name="GenerosSelecionados" value="3"> Pop</label>
+                        <label><input type="checkbox" name="GenerosSelecionados" value="4"> Sertanejo</label>
+                        <label><input type="checkbox" name="GenerosSelecionados" value="5"> Pagode</label>
+                    </div>
+                </fieldset>
+                <div class="acoes">
+                    <button type="button" class="botao botao-primario">Salvar alterações</button>
+                    <a asp-controller="Musicas" asp-action="Index" class="botao botao-secundario">Cancelar</a>
+                </div>
+                <p class="status" role="status"></p>
+            </form>
+            <footer class="rodape">MusicHub · <a asp-controller="Home" asp-action="SobreNos">Sobre nós</a></footer>
+        </main>
+    </div>
+</body>
+</html>

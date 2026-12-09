@@ -1,0 +1,63 @@
+/* Cadastrar música | MusicHub */
+
+/* Rótulos, campos e seções de formulário. */
+.app .formulario { max-width: 840px; display: grid; gap: 19px; }
+.app .formulario h2 { font-size: 1.15rem; }
+.app .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.app .campo { display: grid; align-content: start; gap: 6px; min-width: 0; }
+.app .campo-largo { grid-column: 1 / -1; }
+.app .campo label, .app .grupo-campos legend { font-size: .875rem; font-weight: 700; }
+.app :is(input, select, textarea):not([type="checkbox"]) {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid var(--contorno);
+    border-radius: 7px;
+    background: var(--cinza-escuro);
+    color: var(--texto);
+}
+.app input::placeholder, .app textarea::placeholder { color: var(--secundario); }
+.app input:read-only:not([type="file"]) { background: var(--preto-profundo); color: var(--secundario); }
+.app textarea { min-height: 94px; resize: vertical; }
+.app .grupo-campos { min-width: 0; border: 1px solid var(--linha); border-radius: 9px; padding: 11px 12px; }
+.app .grupo-campos legend { padding: 0 6px; }
+.app .opcoes { display: flex; flex-wrap: wrap; gap: 8px 17px; }
+.app .opcoes label { display: flex; align-items: center; gap: 7px; min-height: 29px; }
+.app input[type="checkbox"] { accent-color: var(--destaque); width: 17px; height: 17px; }
+.app .upload { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.app .upload .campo { flex: 1 1 200px; }
+.app .previa {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    flex: 0 0 88px;
+    overflow: hidden;
+    border: 1px dashed var(--contorno);
+    border-radius: 9px;
+    background: var(--cinza-grafite);
+    font-size: 1.8rem;
+    color: var(--secundario);
+}
+.app .previa.redonda { border-radius: 50%; }
+.app .previa img { width: 100%; height: 100%; object-fit: cover; }
+.app input::file-selector-button {
+    padding: 4px 8px;
+    margin-right: 8px;
+    border: 1px solid var(--contorno);
+    border-radius: 6px;
+    background: var(--hover);
+    color: var(--texto);
+    cursor: pointer;
+}
+.app .ajuda { color: var(--secundario); font-size: .8rem; }
+.app .erro { color: var(--erro); font-size: .875rem; }
+.app [aria-invalid="true"] { border-color: var(--erro); }
+.app .formulario-linha { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.app .formulario-linha .campo { flex: 1 1 150px; }
+
+@media (max-width: 530px) {
+    .app .campos { grid-template-columns: minmax(0, 1fr); }
+    .app .formulario { gap: 14px; }
+}

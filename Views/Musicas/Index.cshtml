@@ -1,0 +1,65 @@
+@model MusicHub_MVC.ViewModels.MusicasIndexViewModel
+
+@{
+    ViewData["Title"] = "Músicas e gêneros";
+}
+
+<h1>Músicas e gêneros</h1>
+
+<a asp-controller="Musicas" asp-action="Cadastrar">
+    Nova música
+</a>
+
+<h2>Gêneros</h2>
+
+<ul>
+    @foreach (var genero in Model.Generos)
+    {
+        <li>@genero.Nome</li>
+    }
+</ul>
+
+<h2>Músicas cadastradas</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Número</th>
+            <th>Nome</th>
+            <th>Artista</th>
+            <th>Álbum</th>
+            <th>Gêneros</th>
+            <th>Duração</th>
+            <th>Produção</th>
+            <th>Idioma</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var musica in Model.Musicas)
+        {
+            <tr>
+                <td>@musica.Numero_faixa</td>
+                <td>@musica.Nome</td>
+                <td>@musica.IdArtistaNavigation.Nome</td>
+                <td>@(musica.IdAlbumNavigation?.Titulo ?? "Single")</td>
+
+                <td>
+                    @foreach (var relacao in musica.Musica_Genero)
+                    {
+                        <span>@relacao.IdGeneroNavigation.Nome </span>
+                    }
+                </td>
+
+                <td>
+                    @(musica.Duracao_msc.HasValue
+                        ? TimeSpan.FromSeconds(musica.Duracao_msc.Value).ToString(@"m\:ss")
+                        : "--:--")
+                </td>
+
+                <td>@musica.Producao</td>
+                <td>@musica.Idioma</td>
+            </tr>
+        }
+    </tbody>
+</table>
