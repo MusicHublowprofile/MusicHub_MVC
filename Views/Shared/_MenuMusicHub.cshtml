@@ -12,7 +12,7 @@
     var controllerInicio = autenticado ? "Home" : "Login";
     var acaoInicio = autenticado ? "Index" : "Cadastro";
 
-    var modulos = new[] { ("Usuario", "Usuários", "◉"), ("Artista", "Gerenciar artistas", "♩"), ("Album", "Álbuns", "▣"), ("Musica", "Músicas e gêneros", "♫") };
+    var modulos = new[] { ("Usuario", "Usuários", "◉"), ("Artista", "Gerenciar artistas", "♩"), ("Album", "Álbuns", "▣"), ("Musicas", "Músicas e gêneros", "♫") };
 }
 <aside class="menu" aria-label="Menu principal">
     <a class="marca" asp-controller="@controllerInicio" asp-action="@acaoInicio"><img src="~/imgs/musichub-visual/logo.svg" alt="" /><span>MusicHub</span></a>
