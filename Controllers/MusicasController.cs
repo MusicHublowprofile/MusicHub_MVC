@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusicHub_MVC.Data;
@@ -8,6 +9,7 @@ using MusicHub_MVC.ViewModels;
 
 namespace MusicHub_MVC.Controllers
 {
+    [Authorize(Roles = "Administrador")]
     public class MusicasController : Controller
     {
         private readonly AppDbContext _context;
@@ -400,6 +402,7 @@ namespace MusicHub_MVC.Controllers
         {
             var musica = await _context.Musica
                 .Include(m => m.Musica_Genero)
+                .Include(m => m.Favorito)
                 .FirstOrDefaultAsync(m => m.IdMusica == id);
 
             if (musica == null)
@@ -408,6 +411,7 @@ namespace MusicHub_MVC.Controllers
             string? caminhoImagem = musica.CaminhoImagem;
 
             _context.Musica_Genero.RemoveRange(musica.Musica_Genero);
+            _context.Favorito.RemoveRange(musica.Favorito);
 
             _context.Musica.Remove(musica);
 

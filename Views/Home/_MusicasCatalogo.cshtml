@@ -1,0 +1,24 @@
+@model MusicHub_MVC.ViewModels.CatalogoMusicasViewModel
+@using MusicHub_MVC.Infraestrutura
+@using MusicHub_MVC.ViewModels
+@inject IWebHostEnvironment Ambiente
+@if (User.IsInRole("Cliente") && Model.Musicas.Count > 0)
+{
+    <p class="status" role="status" data-status-curtida></p>
+}
+    <div class="grade grade-musicas-figma">
+        @foreach (var musica in Model.Musicas)
+        {
+            var capa = Url.Content(FotosCatalogo.CapaMusica(Ambiente, musica.CaminhoImagem,
+                musica.IdAlbumNavigation?.CaminhoImagem));
+            <article class="card card-musica-figma">
+                @if (capa != null) { <img class="capa" src="@capa" alt="" loading="lazy" /> }
+                else { <div class="capa capa-placeholder" aria-hidden="true">♫</div> }
+                <h3>@musica.Nome</h3><p class="texto-suave texto-pequeno">@musica.IdArtistaNavigation.Nome</p>
+                @if (User.IsInRole("Cliente"))
+                {
+                    <partial name="_BotaoCurtida" model="@(new BotaoCurtidaViewModel(musica.IdMusica, musica.Nome, Model.Curtidas.Contains(musica.IdMusica)))" />
+                }
+            </article>
+        }
+    </div>

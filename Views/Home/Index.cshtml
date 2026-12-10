@@ -1,5 +1,5 @@
 @model MusicHub_MVC.ViewModels.HomeViewModel
-@using System.Globalization
+@using MusicHub_MVC.ViewModels
 @using MusicHub_MVC.Infraestrutura
 @inject IWebHostEnvironment Ambiente
 @{
@@ -7,10 +7,16 @@
     ViewData["Title"] = "Início";
     ViewData["ClasseBody"] = "tela-figma tela-perfil";
     var pesquisando = !string.IsNullOrWhiteSpace(Model.Busca);
-    var cultura = CultureInfo.GetCultureInfo("pt-BR");
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/home-perfil-musichub.css" asp-append-version="true" />
+}
+
+@section Scripts {
+    @if (User.IsInRole("Cliente"))
+    {
+        <script src="~/js/curtidas.js" asp-append-version="true" defer></script>
+    }
 }
 
 <section class="banner-perfil banner-catalogo"><div class="continuar-perfil"><h1>Bem-vindo, @User.Identity?.Name</h1><p>Descubra novas músicas e encontre seus artistas favoritos.</p></div></section>
@@ -18,33 +24,7 @@
 <section class="secao secao-figma secao-artistas">
     <h2>@(pesquisando ? "Artistas" : "Artistas em alta")</h2>
     @if (Model.Artistas.Count == 0) { <p class="vazio">Nenhum artista encontrado.</p> }
-    <div class="grade grade-artistas-figma">
-        @foreach (var artista in Model.Artistas)
-        {
-            var foto = Url.Content(FotosCatalogo.Disponivel(Ambiente, artista.CaminhoImagem));
-            <article class="card card-artista">
-                <div class="retrato-artista">
-                    @if (foto != null)
-                    {
-                        <img class="capa redonda" src="@foto" alt="@artista.Nome" loading="lazy" />
-                    }
-                    else
-                    {
-                        <div class="capa redonda capa-placeholder" aria-hidden="true">♩</div>
-                    }
-                </div>
-                <h3>@artista.Nome</h3>
-                @if (artista.OuvindoAgora > 0)
-                {
-                    <p class="texto-suave texto-pequeno">@artista.OuvindoAgora.ToString("N0", cultura) @(artista.OuvindoAgora == 1 ? "ouvinte registrado" : "ouvintes registrados")</p>
-                }
-                else
-                {
-                    <p class="texto-suave texto-pequeno">Artista</p>
-                }
-            </article>
-        }
-    </div>
+    <partial name="_ArtistasCatalogo" model="Model.Artistas" />
 </section>
 <section class="secao secao-figma secao-musicas">
     <h2>@(pesquisando ? "Álbuns" : "Álbuns em destaque")</h2>
@@ -64,16 +44,5 @@
 <section class="secao secao-figma secao-musicas">
     <h2>@(pesquisando ? "Músicas" : "Músicas em destaque")</h2>
     @if (Model.Musicas.Count == 0) { <p class="vazio">Nenhuma música encontrada.</p> }
-    <div class="grade grade-musicas-figma">
-        @foreach (var musica in Model.Musicas)
-        {
-            var capa = Url.Content(FotosCatalogo.CapaMusica(Ambiente, musica.CaminhoImagem,
-                musica.IdAlbumNavigation?.CaminhoImagem));
-            <article class="card card-musica-figma">
-                @if (capa != null) { <img class="capa" src="@capa" alt="" loading="lazy" /> }
-                else { <div class="capa capa-placeholder" aria-hidden="true">♫</div> }
-                <h3>@musica.Nome</h3><p class="texto-suave texto-pequeno">@musica.IdArtistaNavigation.Nome</p>
-            </article>
-        }
-    </div>
+    <partial name="_MusicasCatalogo" model="@(new CatalogoMusicasViewModel(Model.Musicas, Model.Curtidas))" />
 </section>

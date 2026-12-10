@@ -24,8 +24,12 @@
             if (cliente && Existe("Playlist"))
             { <a class="nav-link" asp-controller="Playlist" asp-action="Index"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</a> }
             else { <span class="nav-link" aria-disabled="true"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</span> }
-            <span class="nav-link" aria-disabled="true" title="Disponível no módulo de playlists e favoritos"><span class="nav-icone" aria-hidden="true">♡</span>Músicas curtidas</span>
+            if (cliente)
+            {
+                <a class="nav-link" asp-controller="Curtidas" asp-action="Index" aria-current="@(controllerAtual == "Curtidas" ? "page" : null)"><span class="nav-icone" aria-hidden="true">♡</span>Músicas curtidas</a>
+            }
         }
+        <a class="nav-link" asp-controller="Home" asp-action="Artistas" asp-route-id="" aria-current="@(controllerAtual == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Artistas" ? "page" : null)"><span class="nav-icone" aria-hidden="true">♩</span>Artistas</a>
         <a class="nav-link" asp-controller="Home" asp-action="Sobre" aria-current="@(sobre ? "page" : null)"><span class="nav-icone" aria-hidden="true">ⓘ</span>Sobre nós</a>
     </nav>
     @if (admin)
@@ -46,12 +50,6 @@
             <form asp-controller="Login" asp-action="Logout" method="post">
                 <button type="submit" class="nav-link"><span class="nav-icone" aria-hidden="true">↗</span>Sair</button>
             </form>
-        </nav>
-    }
-    else if (!autenticado && Existe("Login"))
-    {
-        <nav class="navegacao menu-rodape" aria-label="Conta">
-            <a class="nav-link" asp-controller="Login" asp-action="Index">Entrar</a>
         </nav>
     }
 </aside>

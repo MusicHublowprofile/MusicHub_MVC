@@ -1,0 +1,191 @@
+/* Músicas curtidas | MusicHub */
+
+.app.tela-curtidas .conteudo {
+    max-width: 1480px;
+    padding: clamp(16px, 3.2cqw, 46px);
+}
+
+.tela-curtidas .album-curtidas {
+    display: grid;
+    grid-template-columns: clamp(128px, 19cqw, 232px) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(18px, 3cqw, 44px);
+    padding: clamp(20px, 3.2cqw, 46px);
+    border: 1px solid var(--linha);
+    border-radius: 14px;
+    background: linear-gradient(150deg, var(--azul-escuro), var(--preto-profundo) 78%);
+}
+
+.tela-curtidas .capa-curtidas {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border: 1px solid #ffffff33;
+    border-radius: 10px;
+    background: linear-gradient(140deg, #17408c, var(--cinza-grafite) 75%, var(--cinza-escuro));
+    box-shadow: 0 13px 24px #0006;
+    color: var(--gelo-branco);
+    font-size: clamp(3rem, 9.5cqw, 7.5rem);
+    line-height: 1;
+}
+
+.tela-curtidas .album-curtidas h1 {
+    font-size: clamp(1.85rem, 5.6cqw, 4.9rem);
+    letter-spacing: -.04em;
+}
+
+.tela-curtidas .album-curtidas p {
+    margin: .65rem 0 .18rem;
+    color: var(--gelo-branco);
+    font-size: .92rem;
+}
+
+.tela-curtidas .secao-curtidas {
+    margin-top: clamp(18px, 3cqw, 36px);
+}
+
+.tela-curtidas .tabela {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: .91rem;
+}
+
+.tela-curtidas .tabela th,
+.tela-curtidas .tabela td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--linha);
+    vertical-align: middle;
+}
+
+.tela-curtidas .tabela th {
+    color: var(--secundario);
+    font-size: .78rem;
+    font-weight: 500;
+}
+
+.tela-curtidas .tabela th:nth-child(2) {
+    width: 84px;
+}
+
+.tela-curtidas .tabela th:nth-child(3) {
+    width: 68px;
+}
+
+.tela-curtidas .tabela :is(th, td):not(:first-child) {
+    text-align: center;
+}
+
+.tela-curtidas .tabela td:nth-child(2) {
+    color: var(--secundario);
+    font-variant-numeric: tabular-nums;
+}
+
+.tela-curtidas .tabela tr:hover td,
+.tela-curtidas .tabela tr:focus-within td {
+    background: #ffffff0d;
+}
+
+.tela-curtidas .celula-imagem {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 1.5cqw, 16px);
+    min-width: 0;
+}
+
+.tela-curtidas .celula-imagem > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.tela-curtidas .celula-imagem strong {
+    font-weight: 600;
+}
+
+.tela-curtidas .celula-imagem small {
+    display: block;
+    color: var(--secundario);
+    font-size: .79rem;
+}
+
+.tela-curtidas .miniatura {
+    flex: none;
+    width: clamp(37px, 5.2cqw, 56px);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.app.tela-curtidas .tabela .botao-icone {
+    width: 42px;
+    min-height: 42px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+    color: var(--destaque-claro);
+    font-size: 1.3rem;
+}
+
+.app.tela-curtidas .tabela .botao-icone:hover {
+    background: var(--destaque);
+    color: var(--gelo-branco);
+}
+
+.tela-curtidas .rodape-figma {
+    margin-top: clamp(24px, 3cqw, 46px);
+}
+
+.tela-curtidas .vazio-curtidas {
+    display: grid;
+    justify-items: start;
+    gap: 12px;
+}
+
+.tela-curtidas .vazio-curtidas h2 {
+    margin-bottom: 0;
+}
+
+.tela-curtidas .vazio-curtidas p {
+    color: var(--secundario);
+}
+
+@media (max-width: 520px) {
+    .tela-curtidas .album-curtidas {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: start;
+    }
+
+    .tela-curtidas .capa-curtidas {
+        width: min(100%, 142px);
+    }
+
+    .tela-curtidas .tabela th,
+    .tela-curtidas .tabela td {
+        padding-inline: 5px;
+    }
+
+    .tela-curtidas .tabela th {
+        font-size: .72rem;
+    }
+
+    .tela-curtidas .tabela th:nth-child(2) {
+        width: 65px;
+    }
+
+    .tela-curtidas .tabela th:nth-child(3) {
+        width: 54px;
+    }
+}
+
+.tela-curtidas .miniatura-vazia {
+    display: grid;
+    place-items: center;
+    background: var(--cinza-grafite);
+    color: var(--gelo-branco);
+}
+
+.tela-curtidas .botao-icone:disabled {
+    opacity: .6;
+    cursor: wait;
+}
