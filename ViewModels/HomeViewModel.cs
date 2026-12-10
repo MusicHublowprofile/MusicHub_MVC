@@ -8,4 +8,5 @@ public class HomeViewModel
     public List<Artista> Artistas { get; set; } = new();
     public List<Album> Albuns { get; set; } = new();
     public List<Musica> Musicas { get; set; } = new();
+    public HashSet<int> Curtidas { get; set; } = [];
 }

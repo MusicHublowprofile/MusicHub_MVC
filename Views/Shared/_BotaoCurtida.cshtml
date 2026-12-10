@@ -1,0 +1,13 @@
+@model MusicHub_MVC.ViewModels.BotaoCurtidaViewModel
+@{
+    var retorno = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+}
+<form asp-controller="Curtidas" asp-action="Definir" method="post" class="form-curtida" data-form-curtida data-nome="@Model.Nome">
+    <input type="hidden" name="idMusica" value="@Model.IdMusica" />
+    <input type="hidden" name="curtida" value="@(Model.Curtida ? "false" : "true")" />
+    <input type="hidden" name="retorno" value="@retorno" />
+    <button type="submit" class="botao botao-icone" aria-pressed="@(Model.Curtida ? "true" : "false")"
+            aria-label="@(Model.Curtida ? "Descurtir" : "Curtir") @Model.Nome">
+        <span aria-hidden="true">@(Model.Curtida ? "♥" : "♡")</span>
+    </button>
+</form>

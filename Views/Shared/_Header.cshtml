@@ -42,5 +42,11 @@ else
                 <span class="etiqueta etiqueta-ativa">@(administrador ? "Administrador" : "Cliente")</span>
             </div>
         }
+        else
+        {
+            <div class="perfil-nav">
+                <a class="botao botao-menor" asp-controller="Login" asp-action="Index">Entrar</a>
+            </div>
+        }
     </header>
 }

@@ -1,0 +1,45 @@
+@model MusicHub_MVC.ViewModels.CatalogoArtistasViewModel
+@using MusicHub_MVC.ViewModels
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = Model.ArtistaSelecionado?.Nome ?? "Artistas";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/home-perfil-musichub.css" asp-append-version="true" />
+}
+@section Scripts {
+    @if (User.IsInRole("Cliente"))
+    {
+        <script src="~/js/curtidas.js" asp-append-version="true" defer></script>
+    }
+}
+
+<header class="cabecalho-pagina">
+    <h1>@ViewData["Title"]</h1>
+    @if (Model.ArtistaSelecionado is not null)
+    {
+        <a class="botao botao-menor" asp-controller="Home" asp-action="Artistas" asp-route-id="">Ver todos os artistas</a>
+    }
+</header>
+
+@if (Model.ArtistaSelecionado is null)
+{
+    <section class="secao secao-figma secao-artistas" aria-label="Catálogo de artistas">
+        @if (Model.Artistas.Count == 0)
+        {
+            <p class="vazio">Nenhum artista cadastrado.</p>
+        }
+        <partial name="_ArtistasCatalogo" model="Model.Artistas" />
+    </section>
+}
+else
+{
+    <section class="secao secao-figma secao-musicas">
+        <h2>Músicas</h2>
+        @if (Model.Musicas.Count == 0)
+        {
+            <p class="vazio">Nenhuma música cadastrada.</p>
+        }
+        <partial name="_MusicasCatalogo" model="@(new CatalogoMusicasViewModel(Model.Musicas, Model.Curtidas))" />
+    </section>
+}

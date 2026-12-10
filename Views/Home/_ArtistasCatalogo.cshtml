@@ -1,0 +1,34 @@
+@model IEnumerable<MusicHub_MVC.Models.Artista>
+@using System.Globalization
+@using MusicHub_MVC.Infraestrutura
+@inject IWebHostEnvironment Ambiente
+@{
+    var cultura = CultureInfo.GetCultureInfo("pt-BR");
+}
+    <div class="grade grade-artistas-figma">
+        @foreach (var artista in Model)
+        {
+            var foto = Url.Content(FotosCatalogo.Disponivel(Ambiente, artista.CaminhoImagem));
+            <article class="card card-artista">
+                <div class="retrato-artista">
+                    @if (foto != null)
+                    {
+                        <img class="capa redonda" src="@foto" alt="@artista.Nome" loading="lazy" />
+                    }
+                    else
+                    {
+                        <div class="capa redonda capa-placeholder" aria-hidden="true">♩</div>
+                    }
+                </div>
+                <h3><a asp-controller="Home" asp-action="Artistas" asp-route-id="@artista.IdArtista">@artista.Nome</a></h3>
+                @if (artista.OuvindoAgora > 0)
+                {
+                    <p class="texto-suave texto-pequeno">@artista.OuvindoAgora.ToString("N0", cultura) @(artista.OuvindoAgora == 1 ? "ouvinte registrado" : "ouvintes registrados")</p>
+                }
+                else
+                {
+                    <p class="texto-suave texto-pequeno">Artista</p>
+                }
+            </article>
+        }
+    </div>
