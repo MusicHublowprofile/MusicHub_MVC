@@ -1,0 +1,39 @@
+@model MusicHub_MVC.ViewModels.CadastrarAlbumViewModel
+
+<div asp-validation-summary="ModelOnly" class="erro" role="alert"></div>
+<div class="upload">
+    <div class="previa">
+        <span data-photo-placeholder aria-hidden="true" hidden="@(Model.CaminhoImagem != null)">▣</span>
+        <img data-photo-preview src="@Url.Content(Model.CaminhoImagem)" alt="Prévia da capa do álbum" hidden="@(Model.CaminhoImagem == null)" />
+    </div>
+    <div class="campo">
+        <label asp-for="Foto"></label>
+        <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp" aria-describedby="capa-ajuda" data-photo-input />
+        <p class="ajuda" id="capa-ajuda">JPG, PNG ou WebP. Até 5 MB.</p>
+        <span asp-validation-for="Foto" class="erro"></span>
+    </div>
+</div>
+<div class="campos">
+    <div class="campo">
+        <label asp-for="Titulo"></label>
+        <input asp-for="Titulo" maxlength="200" required />
+        <span asp-validation-for="Titulo" class="erro"></span>
+    </div>
+    <div class="campo">
+        @if (Model is MusicHub_MVC.ViewModels.EditarAlbumViewModel { ArtistaVinculado: not null } edicao)
+        {
+            <label for="artista-vinculado">Artista</label>
+            <input id="artista-vinculado" value="@edicao.ArtistaVinculado" readonly aria-describedby="artista-ajuda" />
+            <input type="hidden" name="IdArtista" value="@Model.IdArtista" />
+            <p class="ajuda" id="artista-ajuda">O artista pode ser alterado quando o álbum estiver sem músicas vinculadas.</p>
+        }
+        else
+        {
+            <label asp-for="IdArtista"></label>
+            <select asp-for="IdArtista" asp-items="Model.Artistas" required>
+                <option value="">Selecione um artista</option>
+            </select>
+        }
+        <span asp-validation-for="IdArtista" class="erro"></span>
+    </div>
+</div>
