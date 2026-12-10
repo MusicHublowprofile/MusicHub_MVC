@@ -1,4 +1,6 @@
 @model MusicHub_MVC.ViewModels.MusicasIndexViewModel
+@using MusicHub_MVC.Infraestrutura
+@inject IWebHostEnvironment Ambiente
 
 @{
     Layout = "_LayoutMusicHub";
@@ -125,25 +127,8 @@
             <div class="grade-musicas">
                 @foreach (var musica in Model.Musicas)
                 {
-                    var imagemUrl = "";
-
-                    if (!string.IsNullOrWhiteSpace(musica.CaminhoImagem))
-                    {
-                        var caminho = musica.CaminhoImagem.Trim();
-
-                        if (!caminho.StartsWith("~/") && !caminho.StartsWith("/"))
-                        {
-                            caminho = caminho.StartsWith("imgs/")
-                                ? "/" + caminho
-                                : "/imgs/musicas/" + caminho;
-                        }
-
-                        imagemUrl = Url.Content(
-                            caminho.StartsWith("/")
-                                ? "~" + caminho
-                                : caminho
-                        );
-                    }
+                    var imagemUrl = Url.Content(FotosCatalogo.CapaMusica(Ambiente, musica.CaminhoImagem,
+                        musica.IdAlbumNavigation?.CaminhoImagem));
 
                     <article class="cartao-musica">
                         <div class="capa-musica">

@@ -1,5 +1,6 @@
 @model MusicHub_MVC.ViewModels.HomeViewModel
 @using System.Globalization
+@using MusicHub_MVC.Infraestrutura
 @inject IWebHostEnvironment Ambiente
 @{
     Layout = "~/Views/Shared/_LayoutMusicHub.cshtml";
@@ -7,14 +8,6 @@
     ViewData["ClasseBody"] = "tela-figma tela-perfil";
     var pesquisando = !string.IsNullOrWhiteSpace(Model.Busca);
     var cultura = CultureInfo.GetCultureInfo("pt-BR");
-
-    string? ImagemLocal(string? caminho)
-    {
-        if (string.IsNullOrWhiteSpace(caminho)) return null;
-        var arquivo = Uri.UnescapeDataString(caminho.Trim().TrimStart('~', '/'));
-        if (!Ambiente.WebRootFileProvider.GetFileInfo(arquivo).Exists) return null;
-        return Url.Content("~/" + string.Join('/', arquivo.Split('/').Select(Uri.EscapeDataString)));
-    }
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/home-perfil-musichub.css" asp-append-version="true" />
@@ -28,7 +21,7 @@
     <div class="grade grade-artistas-figma">
         @foreach (var artista in Model.Artistas)
         {
-            var foto = ImagemLocal(artista.CaminhoImagem);
+            var foto = Url.Content(FotosCatalogo.Disponivel(Ambiente, artista.CaminhoImagem));
             <article class="card card-artista">
                 <div class="retrato-artista">
                     @if (foto != null)
@@ -59,7 +52,7 @@
     <div class="grade grade-musicas-figma">
         @foreach (var album in Model.Albuns)
         {
-            var capa = ImagemLocal(album.CaminhoImagem);
+            var capa = Url.Content(FotosCatalogo.Disponivel(Ambiente, album.CaminhoImagem));
             <article class="card card-musica-figma">
                 @if (capa != null) { <img class="capa" src="@capa" alt="" loading="lazy" /> }
                 else { <div class="capa capa-placeholder" aria-hidden="true">▣</div> }
@@ -74,8 +67,8 @@
     <div class="grade grade-musicas-figma">
         @foreach (var musica in Model.Musicas)
         {
-            var capa = ImagemLocal(musica.CaminhoImagem)
-                ?? ImagemLocal(musica.IdAlbumNavigation?.CaminhoImagem);
+            var capa = Url.Content(FotosCatalogo.CapaMusica(Ambiente, musica.CaminhoImagem,
+                musica.IdAlbumNavigation?.CaminhoImagem));
             <article class="card card-musica-figma">
                 @if (capa != null) { <img class="capa" src="@capa" alt="" loading="lazy" /> }
                 else { <div class="capa capa-placeholder" aria-hidden="true">♫</div> }

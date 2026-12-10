@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusicHub_MVC.Data;
+using MusicHub_MVC.Infraestrutura;
 using MusicHub_MVC.Models;
 using MusicHub_MVC.ViewModels;
 
@@ -261,6 +262,7 @@ namespace MusicHub_MVC.Controllers
         public async Task<IActionResult> Editar(int id)
         {
             var musica = await _context.Musica
+                .Include(m => m.IdAlbumNavigation)
                 .Include(m => m.Musica_Genero)
                 .FirstOrDefaultAsync(m => m.IdMusica == id);
 
@@ -277,7 +279,7 @@ namespace MusicHub_MVC.Controllers
                 Duracao_msc = musica.Duracao_msc,
                 Producao = musica.Producao,
                 Idioma = musica.Idioma,
-                CaminhoImagemAtual = musica.CaminhoImagem,
+                CaminhoImagemAtual = FotosCatalogo.CapaMusica(_environment, musica.CaminhoImagem, musica.IdAlbumNavigation?.CaminhoImagem),
                 GenerosSelecionados = musica.Musica_Genero
                     .Select(mg => mg.IdGenero)
                     .ToArray()
@@ -295,6 +297,7 @@ namespace MusicHub_MVC.Controllers
             viewModel.GenerosSelecionados ??= Array.Empty<int>();
 
             var musica = await _context.Musica
+                .Include(m => m.IdAlbumNavigation)
                 .Include(m => m.Musica_Genero)
                 .FirstOrDefaultAsync(m => m.IdMusica == viewModel.IdMusica);
 
@@ -343,7 +346,7 @@ namespace MusicHub_MVC.Controllers
 
             if (!ModelState.IsValid)
             {
-                viewModel.CaminhoImagemAtual = musica.CaminhoImagem;
+                viewModel.CaminhoImagemAtual = FotosCatalogo.CapaMusica(_environment, musica.CaminhoImagem, musica.IdAlbumNavigation?.CaminhoImagem);
                 await CarregarListas(viewModel);
                 return View(viewModel);
             }

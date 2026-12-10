@@ -27,7 +27,7 @@
             <div class="previa">
                 @if (!string.IsNullOrEmpty(Model.CaminhoImagemAtual))
                 {
-                    <img src="@Model.CaminhoImagemAtual" alt="Capa atual da música">
+                    <img src="@Url.Content(Model.CaminhoImagemAtual)" alt="Capa atual da música">
                 }
                 else
                 {

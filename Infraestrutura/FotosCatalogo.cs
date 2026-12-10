@@ -16,11 +16,24 @@ internal sealed class FotosCatalogo
         _pasta = pasta;
     }
 
-    public string? Disponivel(string? caminho)
+    public string? Disponivel(string? caminho) => Disponivel(_environment, caminho);
+
+    public static string? CapaMusica(IWebHostEnvironment ambiente, string? caminho, string? capaAlbum)
+    {
+        caminho = caminho?.Trim();
+        if (!string.IsNullOrEmpty(caminho) && !caminho.Contains('/') && !caminho.Contains('\\') && !caminho.Contains(':'))
+            caminho = "imgs/musicas/" + caminho;
+
+        return Disponivel(ambiente, caminho) ?? Disponivel(ambiente, capaAlbum);
+    }
+
+    public static string? Disponivel(IWebHostEnvironment ambiente, string? caminho)
     {
         if (string.IsNullOrWhiteSpace(caminho)) return null;
         var relativo = Uri.UnescapeDataString(caminho.Trim().TrimStart('~', '/'));
-        var arquivo = _environment.WebRootFileProvider.GetFileInfo(relativo);
+        if (relativo.Contains(':') || relativo.Contains('\\')) return null;
+
+        var arquivo = ambiente.WebRootFileProvider.GetFileInfo(relativo);
         if (!arquivo.Exists || arquivo.IsDirectory) return null;
 
         return "~/" + string.Join('/', relativo.Split('/').Select(Uri.EscapeDataString));
