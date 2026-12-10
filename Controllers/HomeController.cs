@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,7 @@ public class HomeController : Controller
 
     [Authorize(Roles = "Administrador,Cliente")]
     [HttpGet]
-    public async Task<IActionResult> Index(string? busca)
+    public async Task<IActionResult> Index(string? busca, CancellationToken cancellationToken)
     {
         var model = new HomeViewModel { Busca = busca?.Trim() };
         var artistas = _context.Artista.AsNoTracking().AsQueryable();
@@ -40,10 +41,50 @@ public class HomeController : Controller
             musicas = musicas.Take(4);
         }
 
-        model.Artistas = await artistas.ToListAsync();
-        model.Albuns = await albuns.ToListAsync();
-        model.Musicas = await musicas.ToListAsync();
+        model.Artistas = await artistas.ToListAsync(cancellationToken);
+        model.Albuns = await albuns.ToListAsync(cancellationToken);
+        model.Musicas = await musicas.ToListAsync(cancellationToken);
+        model.Curtidas = await CarregarCurtidas(model.Musicas, cancellationToken);
         return View(model);
+    }
+
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> Artistas(int? id, CancellationToken cancellationToken)
+    {
+        var artistas = _context.Artista.AsNoTracking();
+        if (id == null)
+        {
+            var lista = await artistas.OrderBy(a => a.Nome).ThenBy(a => a.IdArtista).ToListAsync(cancellationToken);
+            return View(new CatalogoArtistasViewModel(lista, null, [], []));
+        }
+
+        var artista = await artistas.SingleOrDefaultAsync(a => a.IdArtista == id, cancellationToken);
+        if (artista == null)
+            return NotFound();
+
+        var musicas = await _context.Musica.AsNoTracking()
+            .Where(m => m.IdArtista == id)
+            .Include(m => m.IdArtistaNavigation)
+            .Include(m => m.IdAlbumNavigation)
+            .OrderBy(m => m.Nome).ThenBy(m => m.IdMusica)
+            .ToListAsync(cancellationToken);
+        var curtidas = await CarregarCurtidas(musicas, cancellationToken);
+        return View(new CatalogoArtistasViewModel([], artista, musicas, curtidas));
+    }
+
+    private async Task<HashSet<int>> CarregarCurtidas(IReadOnlyCollection<Musica> musicas, CancellationToken cancellationToken)
+    {
+        if (musicas.Count == 0 || !User.IsInRole("Cliente")
+            || !int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int idCliente))
+            return [];
+
+        var ids = musicas.Select(m => m.IdMusica).ToArray();
+        var curtidas = await _context.Favorito.AsNoTracking()
+            .Where(f => f.IdCliente == idCliente && ids.Contains(f.IdMusica))
+            .Select(f => f.IdMusica)
+            .ToListAsync(cancellationToken);
+        return curtidas.ToHashSet();
     }
 
     public IActionResult Privacy() => View();

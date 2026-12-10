@@ -1,0 +1,67 @@
+@model IReadOnlyList<MusicHub_MVC.ViewModels.CurtidaViewModel>
+@using MusicHub_MVC.Infraestrutura
+@using MusicHub_MVC.ViewModels
+@inject IWebHostEnvironment Ambiente
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Músicas curtidas";
+    ViewData["ClasseBody"] = "tela-figma tela-curtidas";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/musicas-curtidas.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/curtidas.js" asp-append-version="true" defer></script>
+}
+
+<header class="album-curtidas">
+    <div class="capa-curtidas" aria-hidden="true">♥</div>
+    <div>
+        <h1>Músicas curtidas</h1>
+        <p data-total-curtidas>@Model.Count @(Model.Count == 1 ? "música" : "músicas")</p>
+    </div>
+</header>
+<section class="secao secao-curtidas" aria-labelledby="titulo-faixas" data-curtidas>
+    <h2 id="titulo-faixas" class="so-leitor">Faixas curtidas</h2>
+    <div data-lista-curtidas hidden="@(Model.Count == 0)">
+        <table class="tabela">
+            <caption class="so-leitor">Músicas curtidas</caption>
+            <thead>
+                <tr><th scope="col">Título</th><th scope="col">Duração</th><th scope="col">Ações</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var musica in Model)
+                {
+                    var foto = Url.Content(FotosCatalogo.CapaMusica(Ambiente, musica.CaminhoImagem, musica.CaminhoImagemAlbum));
+                    var duracao = musica.DuracaoEmSegundos;
+                    <tr data-faixa-curtida>
+                        <td>
+                            <div class="celula-imagem">
+                                @if (foto is not null)
+                                {
+                                    <img class="miniatura" src="@foto" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="miniatura miniatura-vazia" aria-hidden="true">♫</span>
+                                }
+                                <div>
+                                    <strong>@musica.Nome</strong>
+                                    <small>@musica.Artista@if (!string.IsNullOrWhiteSpace(musica.Album)) {<text> · @musica.Album</text>}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@(duracao is >= 0 ? $"{duracao.Value / 60}:{duracao.Value % 60:00}" : "—")</td>
+                        <td><partial name="_BotaoCurtida" model="@(new BotaoCurtidaViewModel(musica.IdMusica, musica.Nome, true))" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="painel vazio-curtidas" data-sem-curtidas hidden="@(Model.Count != 0)">
+        <h2>Você ainda não tem músicas curtidas</h2>
+        <p>Use o coração nas músicas que quiser guardar aqui.</p>
+        <a class="botao botao-primario" asp-controller="Home" asp-action="Index">Explorar catálogo</a>
+    </div>
+    <p class="status" role="status" data-status-curtida></p>
+</section>
