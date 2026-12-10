@@ -1,0 +1,92 @@
+@model MusicHub_MVC.Models.Album
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Gerenciar álbum";
+
+    string Duracao(int? segundos) => segundos is >= 0
+        ? $"{segundos.Value / 60}:{segundos.Value % 60:00}"
+        : "Não informada";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/albuns.css" asp-append-version="true" />
+}
+
+<div class="albuns-admin">
+    @if (TempData["Sucesso"] is string sucesso)
+    {
+        <p class="status" role="status">@sucesso</p>
+    }
+    @if (TempData["Erro"] is string erro)
+    {
+        <p class="status erro" role="alert">@erro</p>
+    }
+
+    <section class="painel perfil-album" aria-labelledby="titulo-album">
+        @if (Model.CaminhoImagem != null)
+        {
+            <img src="@Url.Content(Model.CaminhoImagem)" class="capa-album" alt="" />
+        }
+        else
+        {
+            <span class="capa-album capa-vazia" aria-hidden="true">▣</span>
+        }
+        <div>
+            <h1 id="titulo-album">@Model.Titulo</h1>
+            <p class="texto-suave">@Model.IdArtistaNavigation.Nome</p>
+            <dl class="dados-album">
+                <div>
+                    <dt class="texto-suave">Quantidade de músicas</dt>
+                    <dd>@Model.QuantidadeMusicas</dd>
+                </div>
+                <div>
+                    <dt class="texto-suave">Duração total</dt>
+                    <dd>@Duracao(Model.Duracao_album)</dd>
+                </div>
+            </dl>
+            <div class="acoes">
+                <a asp-action="Editar" asp-route-id="@Model.IdAlbum" class="botao botao-primario">Editar álbum</a>
+                <form asp-action="Excluir" asp-route-id="@Model.IdAlbum" method="post"
+                      data-confirm="Deseja excluir este álbum? Esta ação é definitiva.">
+                    <button type="submit" class="botao botao-perigo">Excluir álbum</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="painel faixas-album" aria-labelledby="titulo-faixas">
+        <h2 id="titulo-faixas">Faixas</h2>
+        @if (Model.Musica.Count == 0)
+        {
+            <p class="texto-suave">Nenhuma música cadastrada neste álbum.</p>
+        }
+        else
+        {
+            <table aria-labelledby="titulo-faixas">
+                <thead>
+                    <tr>
+                        <th scope="col">Faixa</th>
+                        <th scope="col">Música</th>
+                        <th scope="col">Duração</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var musica in Model.Musica)
+                    {
+                        <tr>
+                            <td>@(musica.Numero_faixa is > 0 ? musica.Numero_faixa.ToString() : "—")</td>
+                            <td>@musica.Nome</td>
+                            <td>@Duracao(musica.Duracao_msc)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+
+    <a asp-action="Index" class="botao">Voltar para a listagem</a>
+</div>
+
+@section Scripts {
+    <script src="~/js/usuarios.js" asp-append-version="true" defer></script>
+}

@@ -1,0 +1,24 @@
+@model MusicHub_MVC.ViewModels.EditarAlbumViewModel
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Editar álbum";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/albuns.css" asp-append-version="true" />
+}
+
+<div class="albuns-admin">
+    <header class="cabecalho-pagina"><h1>Editar álbum</h1></header>
+    <form asp-action="Editar" asp-route-id="@Model.IdAlbum" method="post" enctype="multipart/form-data" class="painel formulario">
+        <partial name="_CamposAlbum" model="Model" />
+        <div class="acoes">
+            <button type="submit" class="botao botao-primario">Salvar alterações</button>
+            <a asp-action="Gerenciar" asp-route-id="@Model.IdAlbum" class="botao">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="~/js/usuarios.js" asp-append-version="true" defer></script>
+}

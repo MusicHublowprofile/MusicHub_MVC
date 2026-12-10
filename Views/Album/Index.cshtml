@@ -1,0 +1,81 @@
+@model IReadOnlyList<MusicHub_MVC.Models.Album>
+@using Microsoft.AspNetCore.Mvc.Rendering
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Álbuns";
+    string? busca = ViewBag.Busca;
+    int? artistaId = ViewBag.ArtistaId;
+    List<SelectListItem> artistas = ViewBag.Artistas;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/albuns.css" asp-append-version="true" />
+}
+
+<div class="albuns-admin">
+    <header class="cabecalho-pagina">
+        <div>
+            <h1>Álbuns</h1>
+            <p class="texto-suave">Gerencie os álbuns do catálogo.</p>
+        </div>
+        <a asp-action="Cadastrar" class="botao botao-primario">+ Novo álbum</a>
+    </header>
+
+    @if (TempData["Sucesso"] is string sucesso)
+    {
+        <p class="status" role="status">@sucesso</p>
+    }
+
+    <form asp-action="Index" method="get" class="filtros" role="search">
+        <div class="campo filtro-busca">
+            <label for="busca">Buscar álbum</label>
+            <input type="search" id="busca" name="busca" value="@busca" placeholder="Título ou nome do artista" />
+        </div>
+        <div class="campo filtro-artista">
+            <label for="artistaId">Artista</label>
+            <select id="artistaId" name="artistaId">
+                <option value="">Todos os artistas</option>
+                @foreach (var artista in artistas)
+                {
+                    <option value="@artista.Value" selected="@(artista.Value == artistaId?.ToString())">@artista.Text</option>
+                }
+            </select>
+        </div>
+        <div class="acoes">
+            <button type="submit" class="botao botao-primario">Buscar</button>
+            @if (!string.IsNullOrEmpty(busca) || artistaId.HasValue)
+            {
+                <a asp-action="Index" class="botao">Limpar</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <p class="vazio">Nenhum álbum encontrado.</p>
+    }
+    else
+    {
+        <div class="grade-albuns">
+            @foreach (var album in Model)
+            {
+                <article class="card-album">
+                    @if (album.CaminhoImagem != null)
+                    {
+                        <img src="@Url.Content(album.CaminhoImagem)" class="capa-album" alt="" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="capa-album capa-vazia" aria-hidden="true">▣</span>
+                    }
+                    <div class="identificacao">
+                        <h2 title="@album.Titulo">@album.Titulo</h2>
+                        <p class="texto-suave" title="@album.IdArtistaNavigation.Nome">@album.IdArtistaNavigation.Nome</p>
+                    </div>
+                    <a asp-action="Gerenciar" asp-route-id="@album.IdAlbum" class="botao botao-menor botao-primario"
+                       aria-label="Gerenciar álbum: @album.Titulo">Gerenciar álbum</a>
+                </article>
+            }
+        </div>
+    }
+</div>
