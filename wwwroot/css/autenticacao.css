@@ -1,0 +1,115 @@
+.autenticacao {
+    min-height: 100vh;
+    padding: 0 clamp(16px, 4vw, 52px);
+}
+
+.auth-cabecalho {
+    display: flex;
+    align-items: center;
+    min-height: 76px;
+    border-bottom: 1px solid var(--linha);
+}
+
+.auth-marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.auth-marca img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.auth-conteudo {
+    display: grid;
+    justify-items: center;
+    padding: clamp(32px, 6vh, 76px) 0;
+}
+
+.autenticacao .auth-painel {
+    width: 100%;
+    max-width: 440px;
+    padding: clamp(20px, 4vw, 36px);
+}
+
+.autenticacao .auth-painel-cadastro { max-width: 720px; }
+
+.auth-painel h1 {
+    margin-bottom: 24px;
+    font-size: clamp(1.8rem, 5vw, 2.4rem);
+}
+
+.form-auth, .campos-auth, .form-auth .campo {
+    display: grid;
+    min-width: 0;
+    gap: 14px;
+}
+
+.campos-auth { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form-auth .campo { gap: 6px; }
+.form-auth .campo-largo { grid-column: 1 / -1; }
+
+.form-auth label {
+    font-size: .875rem;
+    font-weight: 600;
+}
+
+.form-auth .campo input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid var(--contorno);
+    border-radius: 8px;
+    background: var(--fundo);
+    color: var(--texto);
+}
+
+.form-auth .campo input::placeholder { color: var(--secundario); }
+.form-auth .campo .input-validation-error { border-color: var(--erro); }
+.form-auth .botao { min-height: 44px; margin-top: 4px; }
+
+.check-admin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    cursor: pointer;
+}
+
+.check-admin input { width: 18px; height: 18px; accent-color: var(--destaque); }
+
+.codigo-admin {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--fundo);
+}
+
+.codigo-admin p, .texto-cadastro { color: var(--secundario); font-size: .875rem; }
+.mh-auth-error { color: var(--erro); font-size: .875rem; }
+.mh-auth-error ul { padding-left: 18px; }
+.mh-auth-success { color: #b2efc0; font-size: .875rem; margin-bottom: 16px; }
+
+.autenticacao .validation-summary-valid,
+.autenticacao .field-validation-valid { display: none; }
+
+.texto-cadastro {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--linha);
+    text-align: center;
+}
+
+.autenticacao .link-cadastrar { color: var(--destaque-claro); text-decoration: underline; }
+
+@media (max-width: 540px) {
+    .auth-cabecalho { min-height: 64px; }
+    .campos-auth { grid-template-columns: minmax(0, 1fr); }
+}

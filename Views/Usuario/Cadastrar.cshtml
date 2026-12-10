@@ -56,6 +56,11 @@
             <input asp-for="Senha" type="password" autocomplete="new-password" required minlength="6" maxlength="100" placeholder="Mínimo de 6 caracteres" />
             <span asp-validation-for="Senha" class="erro"></span>
         </div>
+        <div class="campo campo-largo">
+            <label asp-for="ConfirmarSenha">Confirmar senha *</label>
+            <input asp-for="ConfirmarSenha" type="password" autocomplete="new-password" required minlength="6" maxlength="100" placeholder="Repita a senha" />
+            <span asp-validation-for="ConfirmarSenha" class="erro"></span>
+        </div>
     </div>
 
     <fieldset class="grupo-campos" data-client-field>

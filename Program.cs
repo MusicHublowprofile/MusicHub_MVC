@@ -1,26 +1,21 @@
 using System.Security.Claims;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MusicHub_MVC.Data;
-using DotNetEnv;
-using Microsoft.AspNetCore.Identity;
 using MusicHub_MVC.Models;
+using DotNetEnv;
 
 Env.Load();
-
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
-
-// Configura a conexão com o banco de dados.
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("ConexaoPadrao")
-    )
-);
+    options.UseSqlServer(builder.Configuration.GetConnectionString("ConexaoPadrao")));
+
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -38,17 +33,32 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         {
             var principal = context.Principal;
             bool valido = false;
-            if (int.TryParse(principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int id))
+            if (principal?.Identity is ClaimsIdentity identidade
+                && int.TryParse(identidade.FindFirst(ClaimTypes.NameIdentifier)?.Value, out int id))
             {
                 var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
                 var usuario = await db.Usuario.AsNoTracking()
-                    .Include(u => u.Administrador).Include(u => u.Cliente)
+                    .Select(u => new
+                    {
+                        u.IdUsuario,
+                        u.Excluido,
+                        u.Nome,
+                        u.Email,
+                        Administrador = u.Administrador != null,
+                        Cliente = u.Cliente != null
+                    })
                     .FirstOrDefaultAsync(u => u.IdUsuario == id && !u.Excluido);
-                if (usuario != null && principal != null)
+                if (usuario != null)
                 {
-                    bool admin = usuario.Administrador != null;
-                    bool cliente = usuario.Cliente != null;
-                    valido = admin != cliente && principal.IsInRole(admin ? "Administrador" : "Cliente");
+                    valido = usuario.Administrador != usuario.Cliente
+                        && principal.IsInRole(usuario.Administrador ? "Administrador" : "Cliente");
+
+                    if (valido)
+                    {
+                        // Reflete edições do cadastro nesta requisição, sem renovar a validade do cookie.
+                        AtualizarClaim(identidade, ClaimTypes.Name, usuario.Nome);
+                        AtualizarClaim(identidade, ClaimTypes.Email, usuario.Email);
+                    }
                 }
             }
             if (!valido)
@@ -61,30 +71,47 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
 
 builder.Services.AddAuthorization();
 
-var app = builder.Build();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("autenticacao", context => RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 10,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+            AutoReplenishment = true
+        }));
+});
 
-// Configure the HTTP request pipeline.
+var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
-
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
-
+app.UseRateLimiter();
 app.UseAuthentication();
-
 app.UseAuthorization();
-
 app.MapStaticAssets();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
+app.MapControllerRoute(name: "entrada", pattern: "",
+    defaults: new { controller = "Login", action = "Cadastro" });
+
+app.MapControllerRoute(name: "default", pattern: "{controller}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-
 app.Run();
+
+static void AtualizarClaim(ClaimsIdentity identidade, string tipo, string valor)
+{
+    var claim = identidade.FindFirst(tipo);
+    if (claim?.Value == valor) return;
+
+    identidade.TryRemoveClaim(claim);
+    identidade.AddClaim(new Claim(tipo, valor));
+}

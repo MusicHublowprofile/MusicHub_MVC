@@ -1,0 +1,69 @@
+@model IReadOnlyList<MusicHub_MVC.Models.Artista>
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Artistas";
+    string? busca = ViewBag.Busca;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/artistas.css" asp-append-version="true" />
+}
+
+<div class="artistas-admin">
+    <header class="cabecalho-pagina">
+        <div>
+            <h1>Artistas</h1>
+            <p class="texto-suave">Gerencie os artistas do catálogo.</p>
+        </div>
+        <a asp-action="Cadastrar" class="botao botao-primario">+ Novo artista</a>
+    </header>
+
+    @if (TempData["Sucesso"] is string sucesso)
+    {
+        <p class="status mensagem-sucesso" role="status">@sucesso</p>
+    }
+    @if (TempData["Erro"] is string erro)
+    {
+        <p class="status erro" role="alert">@erro</p>
+    }
+
+    <form asp-action="Index" method="get" class="filtros" role="search">
+        <div class="campo filtro-busca">
+            <label for="busca">Buscar artista</label>
+            <input type="search" id="busca" name="busca" value="@busca" placeholder="Digite para buscar" />
+        </div>
+        <div class="acoes">
+            <button type="submit" class="botao botao-primario">Buscar</button>
+            @if (!string.IsNullOrEmpty(busca))
+            {
+                <a asp-action="Index" class="botao">Limpar</a>
+            }
+        </div>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <p class="vazio">Nenhum artista encontrado.</p>
+    }
+    else
+    {
+        <div class="grade-catalogo">
+            @foreach (var artista in Model)
+            {
+                <article class="card-artista">
+                    @if (artista.CaminhoImagem != null)
+                    {
+                        <img src="@Url.Content(artista.CaminhoImagem)" class="capa redonda" alt="" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="capa redonda capa-vazia" aria-hidden="true">♪</span>
+                    }
+                    <h2 title="@artista.Nome">@artista.Nome</h2>
+                    <a asp-action="Gerenciar" asp-route-id="@artista.IdArtista" class="botao botao-menor botao-primario"
+                       aria-label="Gerenciar artista: @artista.Nome">Gerenciar artista</a>
+                </article>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,38 @@
+@model MusicHub_MVC.ViewModels.CadastrarArtistaViewModel
+
+<div asp-validation-summary="ModelOnly" class="erro" role="alert"></div>
+<div class="upload">
+    <div class="previa redonda">
+        <span data-photo-placeholder aria-hidden="true" hidden="@(Model.CaminhoImagem != null)">♪</span>
+        <img data-photo-preview src="@Url.Content(Model.CaminhoImagem)" alt="Prévia da foto do artista" hidden="@(Model.CaminhoImagem == null)" />
+    </div>
+    <div class="campo">
+        <label asp-for="Foto"></label>
+        <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp" aria-describedby="foto-ajuda" data-photo-input />
+        <p class="ajuda" id="foto-ajuda">JPG, PNG ou WebP. Até 5 MB.</p>
+        <span asp-validation-for="Foto" class="erro"></span>
+    </div>
+</div>
+<div class="campos">
+    <div class="campo">
+        <label asp-for="Nome"></label>
+        <input asp-for="Nome" maxlength="100" required />
+        <span asp-validation-for="Nome" class="erro"></span>
+    </div>
+    <div class="campo">
+        <label asp-for="OuvindoAgora"></label>
+        <input asp-for="OuvindoAgora" type="number" min="0" max="@int.MaxValue" step="1" aria-describedby="ouvintes-ajuda" />
+        <p class="ajuda" id="ouvintes-ajuda">Deixe em branco se o dado estiver indisponível.</p>
+        <span asp-validation-for="OuvindoAgora" class="erro"></span>
+    </div>
+    <div class="campo campo-largo">
+        <label asp-for="Populares"></label>
+        <textarea asp-for="Populares" rows="4" maxlength="1000"></textarea>
+        <span asp-validation-for="Populares" class="erro"></span>
+    </div>
+    <div class="campo campo-largo">
+        <label asp-for="Discografia"></label>
+        <textarea asp-for="Discografia" rows="4" maxlength="1000"></textarea>
+        <span asp-validation-for="Discografia" class="erro"></span>
+    </div>
+</div>
