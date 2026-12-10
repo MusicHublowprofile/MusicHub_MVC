@@ -21,6 +21,7 @@
         <a class="nav-link" asp-controller="@controllerInicio" asp-action="@acaoInicio" aria-current="@(inicio ? "page" : null)"><span class="nav-icone" aria-hidden="true">⌂</span>Início</a>
         @if (autenticado)
         {
+             <a class="nav-link" asp-controller="Perfil" asp-action="Index"><span class="nav-icone" aria-hidden="true">♙</span>Meu Perfil</a>
             if (cliente && Existe("Playlist"))
             { <a class="nav-link" asp-controller="Playlist" asp-action="Index"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</a> }
             else { <span class="nav-link" aria-disabled="true"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</span> }
