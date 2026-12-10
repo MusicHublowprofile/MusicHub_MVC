@@ -1,0 +1,22 @@
+
+@model MusicHub_MVC.Models.Playlist
+
+<h1>@Model.Nome</h1>
+
+<p>@Model.QuantidadeMusicas músicas</p>
+
+<a asp-action="GerenciarMusicas"
+   asp-route-id="@Model.IdPlaylist">
+    Gerenciar músicas
+</a>
+
+<ul>
+    @foreach (var item in Model.Playlist_Musica)
+    {
+        <li>
+            @item.IdMusicaNavigation.Nome
+        </li>
+    }
+</ul>
+
+<a asp-action="Index">Voltar</a>

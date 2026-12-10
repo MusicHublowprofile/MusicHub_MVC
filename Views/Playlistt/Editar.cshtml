@@ -1,0 +1,52 @@
+
+@model MusicHub_MVC.Models.Playlist
+
+@{
+    ViewData["Title"] = "Editar playlist";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+}
+
+<div class="playlists-pagina">
+    <section class="playlists-cabecalho">
+        <div>
+            <span class="playlists-rotulo">SUA BIBLIOTECA</span>
+            <h1>Editar playlist</h1>
+            <p>Altere as informações da sua playlist.</p>
+        </div>
+    </section>
+
+    <section class="formulario">
+        <form asp-controller="Playlistt" asp-action="Editar" asp-route-id="@Model.IdPlaylist" method="post">
+            <input type="hidden" asp-for="IdPlaylist" />
+
+            <div class="campo">
+                <label asp-for="Nome">Nome da playlist</label>
+                <input asp-for="Nome" class="form-control" />
+                <span asp-validation-for="Nome"></span>
+            </div>
+
+            <div class="campo">
+                <label asp-for="CaminhoImagem">Caminho da imagem</label>
+                <input asp-for="CaminhoImagem" class="form-control" />
+                <span asp-validation-for="CaminhoImagem"></span>
+            </div>
+
+            <div class="playlists-acoes">
+                <button type="submit" class="playlists-botao-principal">
+                    Salvar alterações
+                </button>
+
+                <a asp-controller="Playlistt" asp-action="Index" class="playlists-acao">
+                    Cancelar
+                </a>
+            </div>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

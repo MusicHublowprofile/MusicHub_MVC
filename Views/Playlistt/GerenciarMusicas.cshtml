@@ -1,0 +1,67 @@
+
+@using MusicHub_MVC.Models
+
+@{
+    var playlist = ViewBag.Playlist as Playlist;
+    var musicas = ViewBag.MusicasDisponiveis as List<Musica>;
+}
+
+<h1>Adicionar músicas</h1>
+
+@if (TempData["Mensagem"] != null)
+{
+    <p>@TempData["Mensagem"]</p>
+}
+
+<h2>@playlist?.Nome</h2>
+
+<form asp-action="AdicionarMusica" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="IdPlaylist"
+           value="@playlist?.IdPlaylist" />
+
+    <label>Escolha uma música</label>
+
+    <select name="IdMusica" required>
+        <option value="">Selecione</option>
+
+        @if (musicas != null)
+        {
+            @foreach (var musica in musicas)
+            {
+                <option value="@musica.IdMusica">
+                    @musica.Nome
+                </option>
+            }
+        }
+    </select>
+
+    <button type="submit">Adicionar música</button>
+</form>
+
+<h2>Músicas da playlist</h2>
+
+@if (playlist != null)
+{
+    @foreach (var item in playlist.Playlist_Musica)
+    {
+        <div>
+            <span>@item.IdMusicaNavigation.Nome</span>
+
+            <form asp-action="RemoverMusica" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="idPlaylist"
+                       value="@playlist.IdPlaylist" />
+
+                <input type="hidden" name="idMusica"
+                       value="@item.IdMusica" />
+
+                <button type="submit">Remover</button>
+            </form>
+        </div>
+    }
+}
+
+<a asp-action="Index">Voltar às playlists</a>

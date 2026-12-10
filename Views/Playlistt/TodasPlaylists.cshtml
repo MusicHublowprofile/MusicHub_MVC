@@ -1,0 +1,18 @@
+
+@model IEnumerable<MusicHub_MVC.Models.Playlist>
+
+<h1>Todas as playlists</h1>
+
+@foreach (var playlist in Model)
+{
+    <div class="card">
+        <h3>@playlist.Nome</h3>
+        <p>Cliente: @playlist.IdCliente</p>
+        <p>Músicas: @playlist.QuantidadeMusicas</p>
+
+        <a asp-action="Detalhes"
+           asp-route-id="@playlist.IdPlaylist">
+            Visualizar
+        </a>
+    </div>
+}

@@ -1,0 +1,158 @@
+
+@model IEnumerable<MusicHub_MVC.Models.Playlist>
+
+@{
+    ViewData["Title"] = User.IsInRole("Administrador")
+        ? "Gerenciar playlists"
+        : "Minhas playlists";
+
+    bool admin = User.IsInRole("Administrador");
+}
+
+<link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+
+<main class="app playlists-pagina">
+
+    <section class="playlists-cabecalho">
+        <div>
+            <span class="playlists-rotulo">SUA BIBLIOTECA</span>
+
+            <h1>
+                @(admin ? "Gerenciar playlists" : "Minhas playlists")
+            </h1>
+
+            <p>
+                Organize suas músicas e encontre suas playlists favoritas.
+            </p>
+        </div>
+
+        <a asp-controller="Playlistt"
+           asp-action="Criar"
+           class="playlists-botao-principal">
+            <span>＋</span>
+            Criar playlist
+        </a>
+    </section>
+
+    @if (Model != null && Model.Any())
+    {
+        <section class="playlists-conteudo">
+
+            <div class="playlists-subtitulo">
+                <h2>Suas playlists</h2>
+                <span>@Model.Count() playlists</span>
+            </div>
+
+            <div class="playlists-grade">
+
+                @foreach (var playlist in Model)
+                {
+                    <article class="playlists-card">
+
+                        <a asp-controller="Playlistt"
+                           asp-action="Detalhes"
+                           asp-route-id="@playlist.IdPlaylist"
+                           class="playlists-link-capa">
+
+                            @if (!string.IsNullOrWhiteSpace(playlist.CaminhoImagem))
+                            {
+                                <img class="capa"
+                                     src="@playlist.CaminhoImagem"
+                                     alt="Capa de @playlist.Nome"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';" />
+
+                                <div class="capa playlists-capa-vazia" style="display:none">
+                                    <span>♫</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="capa playlists-capa-vazia">
+                                    <span>♫</span>
+                                </div>
+                            }
+
+                        </a>
+
+                        <div class="playlists-informacoes">
+                            <h3 title="@playlist.Nome">
+                                @playlist.Nome
+                            </h3>
+
+                            <p>
+                                @playlist.QuantidadeMusicas músicas
+                            </p>
+                        </div>
+
+                        <div class="playlists-acoes">
+
+                            <a asp-controller="Playlistt"
+                               asp-action="Detalhes"
+                               asp-route-id="@playlist.IdPlaylist"
+                               class="playlists-acao playlists-acao-abrir">
+                                Abrir
+                            </a>
+
+                            <a asp-controller="Playlistt"
+                               asp-action="Editar"
+                               asp-route-id="@playlist.IdPlaylist"
+                               class="playlists-acao">
+                                Editar
+                            </a>
+
+                            <a asp-controller="Playlistt"
+                               asp-action="GerenciarMusicas"
+                               asp-route-id="@playlist.IdPlaylist"
+                               class="playlists-acao">
+                                Músicas
+                            </a>
+
+                            <form asp-controller="Playlistt"
+                                  asp-action="Excluir"
+                                  method="post"
+                                  onsubmit="return confirm('Tem certeza que deseja excluir esta playlist?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@playlist.IdPlaylist" />
+
+                                <button type="submit"
+                                        class="playlists-acao playlists-acao-excluir">
+                                    Excluir
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+        </section>
+    }
+    else
+    {
+        <section class="playlists-vazio">
+
+            <div class="playlists-vazio-icone">♫</div>
+
+            <h2>Nenhuma playlist encontrada</h2>
+
+            <p>
+                Crie sua primeira playlist e comece a organizar suas músicas.
+            </p>
+
+            <a asp-controller="Playlistt"
+               asp-action="Criar"
+               class="playlists-botao-principal">
+                Criar minha playlist
+            </a>
+
+        </section>
+    }
+
+</main>
