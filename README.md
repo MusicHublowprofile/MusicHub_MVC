@@ -7,13 +7,13 @@ O MusicHub nasceu da ideia de reunir músicas, artistas e álbuns em um só luga
 ## O que dá para fazer
 
 **Qualquer visitante pode:**
-- Criar uma conta e entrar com e-mail e senha.
+- Criar uma conta com nome de usuário, e-mail e senha. Entrar com e-mail e senha.
 - Navegar pelo catálogo de artistas e abrir a página de cada um para ver suas músicas.
 
 **Quem é cliente também pode:**
 - Ver a página inicial com artistas em destaque, álbuns e músicas recentes, e buscar por qualquer um deles.
 - Curtir e descurtir músicas, e acompanhar tudo na página de curtidas.
-- Editar o próprio perfil: nome, nome de exibição, e-mail, senha, celular, data de nascimento e foto.
+- Editar o próprio perfil: nome de usuário, e-mail, senha, celular, data de nascimento e foto.
 
 **Quem é administrador também pode:**
 - Cadastrar, editar e excluir artistas, álbuns e músicas (com capas e gêneros).

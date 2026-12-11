@@ -42,9 +42,8 @@ public class PerfilController : Controller
 
         return View(new EditarUsuarioViewModel
         {
-            Nome = usuario.Nome,
+            NomeUsuario = usuario.NomeUsuario,
             Email = usuario.Email,
-            NomeExibicao = usuario.NomeExibicao,
             TipoUsuario = perfil,
             CaminhoFoto = FotoDisponivel(usuario.CaminhoFoto),
             Celular = usuario.Cliente?.Celular,
@@ -69,7 +68,7 @@ public class PerfilController : Controller
         model.TipoUsuario = perfil;
         model.CaminhoFoto = FotoDisponivel(usuario.CaminhoFoto);
 
-        ValidarPerfil(perfil, model.Nome, model.DataNascimento);
+        ValidarPerfil(perfil, model.NomeUsuario, model.DataNascimento);
 
         if (!ModelState.IsValid)
             return View(model);
@@ -90,9 +89,8 @@ public class PerfilController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        usuario.Nome = model.Nome.Trim();
+        usuario.NomeUsuarioCadastrado = model.NomeUsuario.Trim();
         usuario.Email = email;
-        usuario.NomeExibicao = model.NomeExibicao?.Trim();
 
         if (!string.IsNullOrWhiteSpace(model.Senha))
             usuario.Senha = _passwordHasher.HashPassword(usuario, model.Senha);
@@ -104,7 +102,7 @@ public class PerfilController : Controller
         }
 
         if (usuario.Administrador != null)
-            usuario.Administrador.Nome = usuario.Nome;
+            usuario.Administrador.Nome = usuario.NomeUsuario;
 
         string? fotoAnterior = usuario.CaminhoFoto;
         string? novaFoto = null;
@@ -137,7 +135,7 @@ public class PerfilController : Controller
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
-            new(ClaimTypes.Name, usuario.Nome),
+            new(ClaimTypes.Name, usuario.NomeUsuario),
             new(ClaimTypes.Email, usuario.Email),
             new(ClaimTypes.Role, perfil)
         };
@@ -181,7 +179,7 @@ public class PerfilController : Controller
     private void ValidarPerfil(string perfil, string nome, DateOnly? nascimento)
     {
         if (perfil == "Administrador" && (nome ?? string.Empty).Trim().Length > 50)
-            ModelState.AddModelError("Nome", "O nome do administrador deve ter até 50 caracteres.");
+            ModelState.AddModelError(nameof(EditarUsuarioViewModel.NomeUsuario), "O nome de usuário do administrador deve ter até 50 caracteres.");
 
         if (perfil == "Cliente" && nascimento.HasValue &&
             nascimento.Value >= DateOnly.FromDateTime(DateTime.Today))

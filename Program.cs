@@ -42,7 +42,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                     {
                         u.IdUsuario,
                         u.Excluido,
-                        u.Nome,
+                        u.NomeUsuarioCadastrado,
                         u.Email,
                         Administrador = u.Administrador != null,
                         Cliente = u.Cliente != null
@@ -56,7 +56,8 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
                     if (valido)
                     {
                         // Reflete edições do cadastro nesta requisição, sem renovar a validade do cookie.
-                        AtualizarClaim(identidade, ClaimTypes.Name, usuario.Nome);
+                        AtualizarClaim(identidade, ClaimTypes.Name,
+                            Usuario.ObterNomeUsuario(usuario.IdUsuario, usuario.NomeUsuarioCadastrado));
                         AtualizarClaim(identidade, ClaimTypes.Email, usuario.Email);
                     }
                 }

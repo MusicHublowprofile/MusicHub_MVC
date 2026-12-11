@@ -46,18 +46,14 @@ public class LoginController : Controller
             return RedirectToAction("Index", "Home");
 
         
-        string nome = model.Nome?.Trim() ?? string.Empty;
+        string nomeUsuario = model.NomeUsuario?.Trim() ?? string.Empty;
         if (model.SouAdministrador)
         {
             if (!CodigoValido(model.CodigoAdministrador))
                 ModelState.AddModelError(nameof(model.CodigoAdministrador), "Código administrativo inválido ou cadastro administrativo indisponível.");
 
-            if (nome.Length > 50)
-                ModelState.AddModelError(nameof(model.Nome), "O nome de administrador deve ter até 50 caracteres.");
-        }
-        else if (model.DataNascimento.HasValue && model.DataNascimento.Value >= DateOnly.FromDateTime(DateTime.Today))
-        {
-            ModelState.AddModelError(nameof(model.DataNascimento), "Informe uma data de nascimento anterior a hoje.");
+            if (nomeUsuario.Length > 50)
+                ModelState.AddModelError(nameof(model.NomeUsuario), "O nome de usuário do administrador deve ter até 50 caracteres.");
         }
 
         if (!ModelState.IsValid) return View(model);
@@ -71,9 +67,9 @@ public class LoginController : Controller
 
         var usuario = new Usuario
         {
-            Nome = nome,
+            NomeLegado = nomeUsuario,
+            NomeUsuarioCadastrado = nomeUsuario,
             Email = email,
-            NomeExibicao = string.IsNullOrWhiteSpace(model.NomeExibicao) ? null : model.NomeExibicao.Trim(),
             DataCadastro = DateTime.Now,
             Excluido = false
         };
@@ -86,18 +82,13 @@ public class LoginController : Controller
         {
             usuario.Administrador = new Administrador
             {
-                Nome = usuario.Nome,
+                Nome = nomeUsuario,
                 IdAdministradorNavigation = usuario
             };
         }
         else
         {
-            usuario.Cliente = new Cliente
-            {
-                Celular = model.Celular?.Trim(),
-                DataNascimento = model.DataNascimento,
-                IdClienteNavigation = usuario
-            };
+            usuario.Cliente = new Cliente { IdClienteNavigation = usuario };
         }
 
         _context.Usuario.Add(usuario);
@@ -183,7 +174,7 @@ public class LoginController : Controller
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
-            new(ClaimTypes.Name, usuario.Nome),
+            new(ClaimTypes.Name, usuario.NomeUsuario),
             new(ClaimTypes.Email, usuario.Email),
             new(ClaimTypes.Role, perfil)
         };

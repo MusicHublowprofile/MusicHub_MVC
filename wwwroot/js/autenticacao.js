@@ -1,17 +1,16 @@
 const checkboxAdmin = document.getElementById('SouAdministrador');
 const camposAdmin = document.getElementById('camposAdministrador');
-const camposCliente = document.getElementById('camposCliente');
 
-if (checkboxAdmin && camposAdmin && camposCliente) {
+if (checkboxAdmin && camposAdmin) {
     const codigo = document.getElementById('CodigoAdministrador');
+    const nomeUsuario = document.getElementById('NomeUsuario');
     function atualizarPerfil() {
         const admin = checkboxAdmin.checked;
         camposAdmin.hidden = !admin;
-        camposCliente.hidden = admin;
         codigo.disabled = !admin;
         codigo.required = admin;
         if (!admin) codigo.value = '';
-        camposCliente.querySelectorAll('input').forEach(input => input.disabled = admin);
+        nomeUsuario.maxLength = admin ? 50 : 100;
     }
     checkboxAdmin.addEventListener('change', atualizarPerfil);
     atualizarPerfil();

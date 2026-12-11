@@ -8,12 +8,10 @@ public class EditarUsuarioViewModel
 {
     public int IdUsuario { get; set; }
 
-    [Required(ErrorMessage = "Informe o nome completo.")]
+    [Required(ErrorMessage = "Informe o nome de usuário.")]
     [StringLength(100)]
-    public string Nome { get; set; } = string.Empty;
-
-    [StringLength(100)]
-    public string? NomeExibicao { get; set; }
+    [Display(Name = "Nome de usuário")]
+    public string NomeUsuario { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Informe o e-mail.")]
     [EmailAddress(ErrorMessage = "Informe um e-mail válido.")]

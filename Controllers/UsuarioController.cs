@@ -42,8 +42,10 @@ public class UsuarioController : Controller
         if (!string.IsNullOrWhiteSpace(busca))
         {
             busca = busca.Trim();
-            consulta = consulta.Where(u => u.Nome.Contains(busca) || u.Email.Contains(busca)
-                || (u.NomeExibicao != null && u.NomeExibicao.Contains(busca)));
+            consulta = consulta.Where(u => u.Email.Contains(busca)
+                || (u.NomeUsuarioCadastrado != null && u.NomeUsuarioCadastrado.Trim() != ""
+                    ? u.NomeUsuarioCadastrado.Contains(busca)
+                    : (Usuario.PrefixoNomeUsuario + u.IdUsuario).Contains(busca)));
         }
         if (tipoUsuario == "Administrador")
             consulta = consulta.Where(u => u.Administrador != null && u.Cliente == null);
@@ -53,7 +55,12 @@ public class UsuarioController : Controller
         if (excluido.HasValue)
             consulta = consulta.Where(u => u.Excluido == excluido.Value);
 
-        var usuarios = await consulta.OrderBy(u => u.Nome).ToListAsync();
+        var usuarios = await consulta
+            .OrderBy(u => u.NomeUsuarioCadastrado != null && u.NomeUsuarioCadastrado.Trim() != ""
+                ? u.NomeUsuarioCadastrado.Trim()
+                : Usuario.PrefixoNomeUsuario + u.IdUsuario)
+            .ThenBy(u => u.IdUsuario)
+            .ToListAsync();
         foreach (var usuario in usuarios)
             usuario.CaminhoFoto = FotoDisponivel(usuario.CaminhoFoto);
 
@@ -70,7 +77,8 @@ public class UsuarioController : Controller
         if (model.TipoUsuario != "Cliente" && model.TipoUsuario != "Administrador")
             ModelState.AddModelError("TipoUsuario", "Selecione um perfil válido.");
 
-        ValidarPerfil(model.TipoUsuario, model.Nome, model.DataNascimento);
+        if (model.TipoUsuario == "Administrador")
+            ValidarNomeAdministrador(model.NomeUsuario);
         if (!ModelState.IsValid) return View(model);
         await ValidarFoto(model.Foto);
         if (!ModelState.IsValid) return View(model);
@@ -80,20 +88,22 @@ public class UsuarioController : Controller
 
         if (!ModelState.IsValid) return View(model);
 
+        var nomeUsuario = model.NomeUsuario.Trim();
         var usuario = new Usuario
         {
-            Nome = model.Nome.Trim(), Email = (model.Email ?? string.Empty).Trim(),
-            NomeExibicao = model.NomeExibicao?.Trim(),
-            DataCadastro = DateTime.Now, Excluido = false
+            NomeLegado = nomeUsuario,
+            NomeUsuarioCadastrado = nomeUsuario,
+            Email = model.Email.Trim(),
+            DataCadastro = DateTime.Now,
+            Excluido = false
         };
         usuario.Senha = _passwordHasher.HashPassword(usuario, model.Senha);
 
         if (model.TipoUsuario == "Cliente")
-            usuario.Cliente = new Cliente { IdClienteNavigation = usuario,
-                Celular = model.Celular?.Trim(), DataNascimento = model.DataNascimento };
+            usuario.Cliente = new Cliente { IdClienteNavigation = usuario };
         else
             usuario.Administrador = new Administrador { IdAdministradorNavigation = usuario,
-                Nome = usuario.Nome };
+                Nome = nomeUsuario };
 
         string? novaFoto = null;
         try
@@ -128,8 +138,8 @@ public class UsuarioController : Controller
         if (perfil == null) return BadRequest("Usuário com perfil inconsistente.");
         return View(new EditarUsuarioViewModel
         {
-            IdUsuario = usuario.IdUsuario, Nome = usuario.Nome,
-            Email = usuario.Email, NomeExibicao = usuario.NomeExibicao,
+            IdUsuario = usuario.IdUsuario, NomeUsuario = usuario.NomeUsuario,
+            Email = usuario.Email,
             TipoUsuario = perfil, CaminhoFoto = FotoDisponivel(usuario.CaminhoFoto),
             Celular = usuario.Cliente?.Celular, DataNascimento = usuario.Cliente?.DataNascimento
         });
@@ -147,7 +157,7 @@ public class UsuarioController : Controller
         model.TipoUsuario = perfil;
         model.CaminhoFoto = FotoDisponivel(usuario.CaminhoFoto);
 
-        ValidarPerfil(perfil, model.Nome, model.DataNascimento);
+        ValidarPerfil(perfil, model.NomeUsuario, model.DataNascimento);
         if (!ModelState.IsValid) return View(model);
         await ValidarFoto(model.Foto);
         if (!ModelState.IsValid) return View(model);
@@ -155,9 +165,8 @@ public class UsuarioController : Controller
             ModelState.AddModelError("Email", "Este e-mail já está cadastrado.");
         if (!ModelState.IsValid) return View(model);
 
-        usuario.Nome = model.Nome.Trim();
-        usuario.Email = (model.Email ?? string.Empty).Trim();
-        usuario.NomeExibicao = model.NomeExibicao?.Trim();
+        usuario.NomeUsuarioCadastrado = model.NomeUsuario.Trim();
+        usuario.Email = model.Email.Trim();
         if (!string.IsNullOrWhiteSpace(model.Senha))
             usuario.Senha = _passwordHasher.HashPassword(usuario, model.Senha);
         if (usuario.Cliente != null)
@@ -165,7 +174,7 @@ public class UsuarioController : Controller
             usuario.Cliente.Celular = model.Celular?.Trim();
             usuario.Cliente.DataNascimento = model.DataNascimento;
         }
-        if (usuario.Administrador != null) usuario.Administrador.Nome = usuario.Nome;
+        if (usuario.Administrador != null) usuario.Administrador.Nome = usuario.NomeUsuario;
 
         string? fotoAnterior = usuario.CaminhoFoto;
         string? novaFoto = null;
@@ -242,10 +251,17 @@ public class UsuarioController : Controller
 
     private void ValidarPerfil(string perfil, string nome, DateOnly? nascimento)
     {
-        if (perfil == "Administrador" && (nome ?? string.Empty).Trim().Length > 50)
-            ModelState.AddModelError("Nome", "O nome do administrador deve ter até 50 caracteres.");
+        if (perfil == "Administrador")
+            ValidarNomeAdministrador(nome);
         if (perfil == "Cliente" && nascimento.HasValue && nascimento.Value >= DateOnly.FromDateTime(DateTime.Today))
             ModelState.AddModelError("DataNascimento", "Informe uma data de nascimento anterior a hoje.");
+    }
+
+    private void ValidarNomeAdministrador(string? nomeUsuario)
+    {
+        if (nomeUsuario?.Trim().Length > 50)
+            ModelState.AddModelError(nameof(EditarUsuarioViewModel.NomeUsuario),
+                "O nome de usuário do administrador deve ter até 50 caracteres.");
     }
 
     private string? FotoDisponivel(string? caminho)
