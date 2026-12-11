@@ -31,4 +31,6 @@ public partial class Usuario
     public virtual Administrador? Administrador { get; set; }
 
     public virtual Cliente? Cliente { get; set; }
+
+    public virtual ICollection<Playlist> Playlist { get; set; } = new List<Playlist>();
 }

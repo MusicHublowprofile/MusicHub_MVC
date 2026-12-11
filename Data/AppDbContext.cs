@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using MusicHub_MVC.Models;
@@ -73,8 +74,8 @@ public partial class AppDbContext : DbContext
             entity.HasKey(e => e.IdArtista).HasName("PK__Artista__0A2C1925918F2597");
 
             entity.Property(e => e.CaminhoImagem)
-            .HasMaxLength(255)
-            .IsUnicode(false);
+                .HasMaxLength(255)
+                .IsUnicode(false);
 
             entity.Property(e => e.Discografia)
                 .HasMaxLength(1000)
@@ -90,8 +91,6 @@ public partial class AppDbContext : DbContext
         modelBuilder.Entity<Cliente>(entity =>
         {
             entity.HasKey(e => e.IdCliente).HasName("PK__Cliente__D59466424B9C5C16");
-
-            entity.Ignore(e => e.Playlist);
 
             entity.Property(e => e.IdCliente).ValueGeneratedNever();
             entity.Property(e => e.Celular)
@@ -138,7 +137,7 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdMusica).HasName("PK__Musica__F026ACA754FCCB92");
 
-            entity.ToTable(tb => tb.HasTrigger("trg_Musica_AtualizaAlbum"));
+            entity.ToTable(tb => tb.UseSqlOutputClause(false));
 
             entity.Property(e => e.CaminhoImagem)
                 .HasMaxLength(255)
@@ -163,41 +162,37 @@ public partial class AppDbContext : DbContext
                 .HasConstraintName("FK_Musica_Artista");
         });
 
-        modelBuilder.Entity<Musica_Genero>(entity =>
-        {
-            entity.HasKey(e => e.IdMusica_Genero).HasName("PK__Musica_G__CD57CFB4D5878C2D");
 
-            entity.HasIndex(e => new { e.IdMusica, e.IdGenero }, "UQ_MusicaGenero").IsUnique();
-
-            entity.HasOne(d => d.IdGeneroNavigation).WithMany(p => p.Musica_Genero)
-                .HasForeignKey(d => d.IdGenero)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_MusicaGenero_Genero");
-
-            entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.Musica_Genero)
-                .HasForeignKey(d => d.IdMusica)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_MusicaGenero_Musica");
-        });
-
-       
-modelBuilder.Entity<Playlist>(entity =>
+modelBuilder.Entity<Musica_Genero>(entity =>
 {
-    entity.HasKey(e => e.IdPlaylist).HasName("PK__Playlist__72ACF23B790DF749");
+    entity.HasKey(e => e.IdMusica_Genero);
 
-    entity.Property(e => e.CaminhoImagem)
-        .HasMaxLength(255)
-        .IsUnicode(false);
-    entity.Property(e => e.Nome)
-        .HasMaxLength(50)
-        .IsUnicode(false);
+    entity.HasOne(d => d.IdGeneroNavigation).WithMany()
+        .HasForeignKey(d => d.IdGenero)
+        .OnDelete(DeleteBehavior.ClientSetNull);
 
-    entity.HasOne(d => d.IdUsuarioNavigation).WithMany()
-        .HasForeignKey(d => d.IdUsuario)
-        .OnDelete(DeleteBehavior.ClientSetNull)
-        .HasConstraintName("FK_Playlist_Usuario");
+    entity.HasOne(d => d.IdMusicaNavigation).WithMany()
+        .HasForeignKey(d => d.IdMusica)
+        .OnDelete(DeleteBehavior.ClientSetNull);
 });
 
+
+        modelBuilder.Entity<Playlist>(entity =>
+        {
+            entity.HasKey(e => e.IdPlaylist).HasName("PK__Playlist__72ACF23B790DF749");
+
+            entity.Property(e => e.CaminhoImagem)
+                .HasMaxLength(255)
+                .IsUnicode(false);
+            entity.Property(e => e.Nome)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.IdUsuarioNavigation).WithMany()
+                .HasForeignKey(d => d.IdUsuario)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Playlist_Usuario");
+        });
 
         modelBuilder.Entity<Playlist_Musica>(entity =>
         {

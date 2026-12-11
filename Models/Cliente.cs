@@ -14,6 +14,4 @@ public partial class Cliente
     public virtual ICollection<Favorito> Favorito { get; set; } = new List<Favorito>();
 
     public virtual Usuario IdClienteNavigation { get; set; } = null!;
-
-    public virtual ICollection<Playlist> Playlist { get; set; } = new List<Playlist>();
 }

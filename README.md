@@ -109,7 +109,15 @@ Aqui usamos a abordagem **database-first**: o `AppDbContext` conversa com um ban
 - `Favorito`, com as curtidas dos clientes (uma por cliente e música)
 - `Playlist` e `Playlist_Musica`, que já existem no banco, mas ainda não têm telas
 
-O banco também precisa dos triggers `trg_Musica_AtualizaAlbum` e `trg_PlaylistMusica_Quantidade`, que mantêm os totais de álbuns e playlists em dia.
+O CRUD de músicas recalcula a quantidade e a duração dos álbuns na mesma transação da música. Publique essa versão antes de remover o gatilho antigo de álbuns. Depois de importar faixas ou vínculos manualmente pelo SSMS, execute na pasta do projeto:
+
+```powershell
+dotnet run -- --recalcular-totais
+```
+
+O comando usa a conexão do .env, calcula os totais no C# e encerra. Execute depois de salvar a carga manual no banco.
+
+O mapeamento de playlists usa `Playlist.IdUsuario`, que referencia `Usuario`. O gatilho de playlists nos bancos existentes deve permanecer até que o módulo seja integrado com a atualização da quantidade no C# e os testes de autorização sejam concluídos.
 
 ## Como o projeto está organizado
 
