@@ -46,7 +46,8 @@
                                     <span class="miniatura miniatura-vazia" aria-hidden="true">♫</span>
                                 }
                                 <div>
-                                    <strong>@musica.Nome</strong>
+                                    <strong><a asp-controller="Home" asp-action="Musica" asp-route-id="@musica.IdMusica"
+                                               asp-route-retorno="@Url.Action("Index", "Curtidas")">@musica.Nome</a></strong>
                                     <small>@musica.Artista@if (!string.IsNullOrWhiteSpace(musica.Album)) {<text> · @musica.Album</text>}</small>
                                 </div>
                             </div>

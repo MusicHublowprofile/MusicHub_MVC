@@ -17,8 +17,8 @@
     border-radius: 11px;
     background: var(--painel);
 }
-.app .card:hover { background: var(--hover); }
 .app .card > a { display: grid; gap: 8px; }
+.app .card > .capa-link { gap: 0; color: inherit; }
 .app .card > a:hover h3 { text-decoration: underline; }
 .app .card .acoes { margin-top: auto; padding-top: 8px; }
 .app .capa {

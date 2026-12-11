@@ -2,10 +2,14 @@
 @using MusicHub_MVC.ViewModels
 @{
     Layout = "_LayoutMusicHub";
-    ViewData["Title"] = Model.ArtistaSelecionado?.Nome ?? "Artistas";
+    ViewData["Title"] = Model.ArtistaSelecionado?.Nome ?? "Explorar artistas";
 }
 @section Styles {
     <link rel="stylesheet" href="~/css/home-perfil-musichub.css" asp-append-version="true" />
+    @if (Model.ArtistaSelecionado is null)
+    {
+        <link rel="stylesheet" href="~/css/explorar-artistas.css" asp-append-version="true" />
+    }
 }
 @section Scripts {
     @if (User.IsInRole("Cliente"))
@@ -14,26 +18,48 @@
     }
 }
 
-<header class="cabecalho-pagina">
-    <h1>@ViewData["Title"]</h1>
-    @if (Model.ArtistaSelecionado is not null)
-    {
-        <a class="botao botao-menor" asp-controller="Home" asp-action="Artistas" asp-route-id="">Ver todos os artistas</a>
-    }
-</header>
-
 @if (Model.ArtistaSelecionado is null)
 {
-    <section class="secao secao-figma secao-artistas" aria-label="Catálogo de artistas">
-        @if (Model.Artistas.Count == 0)
-        {
-            <p class="vazio">Nenhum artista cadastrado.</p>
-        }
-        <partial name="_ArtistasCatalogo" model="Model.Artistas" />
-    </section>
+    <div class="explorar-artistas">
+        <header class="introducao-artistas">
+            <div>
+                <h1>Explorar artistas</h1>
+                <p>Encontre artistas e conheça as músicas deles no catálogo.</p>
+            </div>
+            <form asp-action="Artistas" method="get" class="pesquisa-artistas" role="search">
+                <label for="busca-artistas">Buscar por nome</label>
+                <div class="acoes">
+                    <input type="search" id="busca-artistas" name="busca" value="@Model.Busca" />
+                    <button class="botao botao-primario" type="submit">Buscar</button>
+                </div>
+            </form>
+        </header>
+
+        <section class="secao-figma lista-artistas" aria-labelledby="titulo-lista-artistas">
+            <header class="titulo-lista-artistas">
+                <h2 id="titulo-lista-artistas">@(Model.Busca is null ? "Todos os artistas" : "Resultados da busca")</h2>
+                @if (Model.Busca is not null)
+                {
+                    <a asp-action="Artistas">Limpar busca</a>
+                }
+            </header>
+            @if (Model.Artistas.Count == 0)
+            {
+                <p class="vazio">@(Model.Busca is null ? "Nenhum artista cadastrado." : "Nenhum artista encontrado.")</p>
+            }
+            else
+            {
+                <partial name="_ArtistasCatalogo" model="Model.Artistas" />
+            }
+        </section>
+    </div>
 }
 else
 {
+    <header class="cabecalho-pagina">
+        <h1>@ViewData["Title"]</h1>
+        <a class="botao botao-menor" asp-controller="Home" asp-action="Artistas" asp-route-id="">Ver todos os artistas</a>
+    </header>
     <section class="secao secao-figma secao-musicas">
         <h2>Músicas</h2>
         @if (Model.Musicas.Count == 0)

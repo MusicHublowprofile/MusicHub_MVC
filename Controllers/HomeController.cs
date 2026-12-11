@@ -50,13 +50,17 @@ public class HomeController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public async Task<IActionResult> Artistas(int? id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Artistas(int? id, string? busca, CancellationToken cancellationToken)
     {
         var artistas = _context.Artista.AsNoTracking();
         if (id == null)
         {
+            busca = string.IsNullOrWhiteSpace(busca) ? null : busca.Trim();
+            if (busca != null)
+                artistas = artistas.Where(a => a.Nome.Contains(busca));
+
             var lista = await artistas.OrderBy(a => a.Nome).ThenBy(a => a.IdArtista).ToListAsync(cancellationToken);
-            return View(new CatalogoArtistasViewModel(lista, null, [], []));
+            return View(new CatalogoArtistasViewModel(lista, null, [], [], busca));
         }
 
         var artista = await artistas.SingleOrDefaultAsync(a => a.IdArtista == id, cancellationToken);
@@ -72,6 +76,40 @@ public class HomeController : Controller
         var curtidas = await CarregarCurtidas(musicas, cancellationToken);
         return View(new CatalogoArtistasViewModel([], artista, musicas, curtidas));
     }
+
+    [Authorize(Roles = "Administrador,Cliente")]
+    [HttpGet]
+    public async Task<IActionResult> Musica(int id, string? retorno, CancellationToken cancellationToken)
+    {
+        var musica = await _context.Musica.AsNoTracking()
+            .Include(m => m.IdArtistaNavigation)
+            .Include(m => m.IdAlbumNavigation)
+            .Include(m => m.Musica_Genero).ThenInclude(g => g.IdGeneroNavigation)
+            .SingleOrDefaultAsync(m => m.IdMusica == id, cancellationToken);
+        if (musica == null)
+            return NotFound();
+
+        var curtidas = await CarregarCurtidas([musica], cancellationToken);
+        return View(new DetalheMusicaViewModel(musica, curtidas.Contains(id),
+            Url.IsLocalUrl(retorno) ? retorno : null));
+    }
+
+    [Authorize(Roles = "Administrador,Cliente")]
+    [HttpGet]
+    public async Task<IActionResult> Album(int id, string? retorno, CancellationToken cancellationToken)
+    {
+        var album = await _context.Album.AsNoTracking()
+            .Include(a => a.IdArtistaNavigation)
+            .Include(a => a.Musica.OrderBy(m => m.Numero_faixa == null || m.Numero_faixa < 1)
+                .ThenBy(m => m.Numero_faixa).ThenBy(m => m.Nome).ThenBy(m => m.IdMusica))
+            .SingleOrDefaultAsync(a => a.IdAlbum == id, cancellationToken);
+        if (album == null)
+            return NotFound();
+
+        var curtidas = await CarregarCurtidas(album.Musica.ToList(), cancellationToken);
+        return View(new DetalheAlbumViewModel(album, curtidas, Url.IsLocalUrl(retorno) ? retorno : null));
+    }
+
 
     private async Task<HashSet<int>> CarregarCurtidas(IReadOnlyCollection<Musica> musicas, CancellationToken cancellationToken)
     {

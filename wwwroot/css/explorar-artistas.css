@@ -1,0 +1,104 @@
+.app .explorar-artistas {
+    --retrato: 148px;
+    --espacamento: clamp(18px, 3vw, 36px);
+}
+
+.explorar-artistas .introducao-artistas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(20px, 4vw, 42px);
+    border-radius: 16px;
+    background: #172238;
+    border-bottom: 2px solid var(--destaque-hover);
+}
+
+.explorar-artistas h1 {
+    font-size: clamp(1.7rem, 4vw, 3rem);
+    line-height: 1.15;
+}
+
+.explorar-artistas .introducao-artistas p {
+    margin-top: 8px;
+    color: var(--secundario);
+}
+
+.explorar-artistas .pesquisa-artistas {
+    width: min(100%, 390px);
+}
+
+.explorar-artistas .pesquisa-artistas label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: .85rem;
+}
+
+.explorar-artistas .pesquisa-artistas .acoes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.explorar-artistas .pesquisa-artistas input {
+    flex: 1 1 160px;
+    min-width: 0;
+    padding: 9px 12px;
+    color: var(--texto);
+    background: var(--painel);
+    border: 1px solid var(--contorno);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.explorar-artistas .lista-artistas {
+    margin-top: clamp(23px, 4vw, 44px);
+}
+
+.explorar-artistas .titulo-lista-artistas {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 20px;
+    padding-bottom: 12px;
+    margin-bottom: var(--espacamento);
+    border-bottom: 1px solid var(--linha);
+}
+
+.explorar-artistas .titulo-lista-artistas h2 { margin: 0; }
+.explorar-artistas .titulo-lista-artistas a { text-decoration: underline; }
+
+.app .explorar-artistas .grade-artistas-figma {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr));
+    gap: var(--espacamento);
+}
+
+.explorar-artistas .card-artista { position: relative; }
+
+.explorar-artistas .retrato-artista {
+    width: min(100%, var(--retrato));
+    margin-inline: auto;
+}
+
+.app .explorar-artistas .card-artista h3 {
+    margin-top: 10px;
+    font-size: .95rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.explorar-artistas .link-artista:hover { text-decoration: underline; }
+
+.explorar-artistas .link-artista::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+@media (max-width: 520px) {
+    .app .explorar-artistas .grade-artistas-figma {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,87 @@
+.catalogo-detalhe {
+    max-width: 1130px;
+    margin-inline: auto;
+}
+
+.catalogo-detalhe .destaque-detalhe {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(16px, 4vw, 42px);
+    margin-top: 18px;
+    padding: clamp(16px, 4vw, 38px);
+    border: 1px solid var(--linha);
+    border-radius: 16px;
+    background: #172238;
+}
+
+.catalogo-detalhe .capa-detalhe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.catalogo-detalhe .capa-ausente {
+    display: grid;
+    place-items: center;
+    color: var(--secundario);
+    background: var(--cinza-grafite);
+    font-size: 2rem;
+}
+
+.catalogo-detalhe h1 {
+    margin-block: 4px 9px;
+    font-size: clamp(1.55rem, 4vw, 3.5rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.catalogo-detalhe .destaque-detalhe p + p { margin-top: 6px; }
+.catalogo-detalhe .destaque-detalhe .acoes { margin-top: 14px; }
+.catalogo-detalhe a:hover { text-decoration: underline; }
+
+.catalogo-detalhe .creditos-detalhe {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 18px 28px;
+    margin-top: 26px;
+    padding: 18px;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+}
+
+.catalogo-detalhe dt {
+    color: var(--secundario);
+    font-size: .84rem;
+}
+
+.catalogo-detalhe dd {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.catalogo-detalhe .faixas-detalhe {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.catalogo-detalhe .faixas-detalhe li {
+    display: grid;
+    grid-template-columns: 2ch minmax(0, 1fr) 6ch auto;
+    align-items: center;
+    gap: clamp(8px, 2vw, 19px);
+    min-height: 52px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--linha);
+}
+
+.catalogo-detalhe .faixas-detalhe a { overflow-wrap: anywhere; }
+.catalogo-detalhe .numero-detalhe { text-align: right; }
+
+@media (max-width: 560px) {
+    .catalogo-detalhe .destaque-detalhe { grid-template-columns: minmax(0, 1fr); }
+    .catalogo-detalhe .capa-detalhe { max-width: 190px; }
+}
