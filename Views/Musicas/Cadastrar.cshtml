@@ -1,192 +1,178 @@
+
 @model MusicHub_MVC.ViewModels.CadastrarMusicaViewModel
 
-<!DOCTYPE html>
-<html lang="pt-BR">
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Cadastrar música";
+}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastrar música | MusicHub</title>
-    <link rel="icon" href="~/imgs/musichub-visual/logo.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="~/css/global.css">
-    <link rel="stylesheet" href="~/css/adicionar_editar-musica.css">
-</head>
+@section Styles {
+    <link rel="stylesheet" href="~/css/adicionar_editar-musica.css" asp-append-version="true" />
+}
 
-<body class="app">
-    <a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<div class="corpo-pagina-musica">
+    <header class="cabecalho-pagina">
+        <div>
+            <h1>Cadastrar música</h1>
+        </div>
+    </header>
 
-    <aside class="menu">
-        <a class="marca" asp-controller="Home" asp-action="Index">
-            <img src="~/imgs/musichub-visual/logo.svg" alt="">
-            <span>MusicHub</span>
-        </a>
-        <nav class="navegacao" aria-label="Administração">
-            <p class="nav-titulo">Administração</p>
-            <a class="nav-link" asp-controller="Home" asp-action="Index"><span class="nav-icone"
-                                                                                   aria-hidden="true">▦</span>Visão geral</a>
-                <a class="nav-link" asp-controller="Usuario" asp-action="Index"><span class="nav-icone"
-                                                                                          aria-hidden="true">◉</span>Usuários</a>
-                    <a class="nav-link" asp-controller="Artista" asp-action="Index"><span class="nav-icone"
-                                                                                              aria-hidden="true">♩</span>Gerenciar artistas</a>
-                        <a class="nav-link" asp-controller="Album" asp-action="Index"><span class="nav-icone"
-                                                                                                aria-hidden="true">▣</span>Álbuns</a>
-                            <a class="nav-link" asp-controller="Musicas" asp-action="Index"><span class="nav-icone"
-                                                                                                      aria-hidden="true">♫</span>Músicas e gêneros</a>
-                            </nav>
-                        </aside>
+    <form asp-controller="Musicas"
+          asp-action="Cadastrar"
+          method="post"
+          enctype="multipart/form-data"
+          class="painel formulario">
 
-                        <div class="corpo">
-                            <header class="topo">
-                                <p class="percurso"><a asp-controller="Home" asp-action="Index">Administração</a> <span
-                                    aria-hidden="true">/</span> Cadastrar música</p>
-                                    <div class="perfil-nav">
-                                        <span class="etiqueta etiqueta-ativa">Administrador</span>
-                                    </div>
-                                </header>
+        <div asp-validation-summary="All" class="erro"></div>
 
-                                <main class="conteudo" id="conteudo" tabindex="-1">
-                                    <header class="cabecalho-pagina">
-                                        <div>
-                                            <h1>Cadastrar música</h1>
-                                        </div>
-                                    </header>
+        <div class="upload">
+            <div class="previa">
+                <span aria-hidden="true">♪</span>
+            </div>
 
-                                    <form asp-controller="Musicas" asp-action="Cadastrar" method="post" enctype="multipart/form-data"
-                                          class="painel formulario">
+            <div class="campo">
+                <label for="ArquivoImagem">Capa da música</label>
+                <input type="file"
+                       id="ArquivoImagem"
+                       name="ArquivoImagem"
+                       accept="image/*"
+                       aria-describedby="imagem-ajuda">
 
-                                        <div asp-validation-summary="All" class="erro"></div>
+                <p class="ajuda" id="imagem-ajuda">
+                    Selecione uma capa para a música (opcional).
+                </p>
+            </div>
+        </div>
 
-                                        <div class="upload">
-                                            <div class="previa"><span aria-hidden="true">♪</span></div>
-                                            <div class="campo">
-                                                <label for="ArquivoImagem">Capa da música</label>
-                                                <input type="file" id="ArquivoImagem" name="ArquivoImagem" accept="image/*"
-                                                       aria-describedby="imagem-ajuda">
-                                                <p class="ajuda" id="imagem-ajuda">Selecione uma capa para a música (opcional).</p>
-                                            </div>
-                                        </div>
+        <div class="campo">
+            <label for="ArquivoMusica">Arquivo da música</label>
+            <input type="file"
+                   id="ArquivoMusica"
+                   name="ArquivoMusica"
+                   accept="audio/*">
 
-                                        <div class="campo">
-                                            <label for="ArquivoMusica">Arquivo da música</label>
-                                            <input type="file" id="ArquivoMusica" name="ArquivoMusica" accept="audio/*">
-                                            <p class="ajuda">Selecione o arquivo de áudio da música (opcional).</p>
-                                        </div>
+            <p class="ajuda">
+                Selecione o arquivo de áudio da música (opcional).
+            </p>
+        </div>
 
-                                        <div class="campos">
-                                            <div class="campo campo-largo">
-                                                <label for="Nome">Nome da música</label>
-                                                <input asp-for="Nome" type="text" id="Nome" maxlength="200" required>
-                                            </div>
+        <div class="campos">
+            <div class="campo campo-largo">
+                <label for="Nome">Nome da música</label>
+                <input asp-for="Nome" type="text" id="Nome" maxlength="200" required>
+            </div>
 
-                                            <div class="campo">
-                                                <label for="IdArtista">Artista</label>
-                                                <select asp-for="IdArtista" id="IdArtista" required>
-                                                    <option value="">Selecione um artista</option>
+            <div class="campo">
+                <label for="IdArtista">Artista</label>
+                <select asp-for="IdArtista" id="IdArtista" required>
+                    <option value="">Selecione um artista</option>
 
-                                                    @foreach (var artista in Model.Artistas)
-                                                    {
-                                                        <option value="@artista.IdArtista">@artista.Nome</option>
-                                                    }
-                                                </select>
-                                            </div>
+                    @foreach (var artista in Model.Artistas)
+                    {
+                        <option value="@artista.IdArtista">@artista.Nome</option>
+                    }
+                </select>
+            </div>
 
-                                            <div class="campo">
-                                                <label for="IdAlbum">Álbum</label>
-                                                <select asp-for="IdAlbum" id="IdAlbum">
-                                                    <option value="">Single / Sem álbum</option>
+            <div class="campo">
+                <label for="IdAlbum">Álbum</label>
+                <select asp-for="IdAlbum" id="IdAlbum">
+                    <option value="">Single / Sem álbum</option>
 
-                                                    @foreach (var album in Model.Albuns)
-                                                    {
-                                                        <option value="@album.IdAlbum">@album.Titulo</option>
-                                                    }
-                                                </select>
-                                            </div>
+                    @foreach (var album in Model.Albuns)
+                    {
+                        <option value="@album.IdAlbum">@album.Titulo</option>
+                    }
+                </select>
+            </div>
 
-                                            <div class="campo">
-                                                <label for="Numero_faixa">Número da faixa</label>
-                                                <input asp-for="Numero_faixa" type="number" id="Numero_faixa" min="1" step="1">
-                                            </div>
+            <div class="campo">
+                <label for="Numero_faixa">Número da faixa</label>
+                <input asp-for="Numero_faixa" type="number" id="Numero_faixa" min="1" step="1">
+            </div>
 
-                                            <div class="campo">
-                                                <label for="Duracao_msc">Duração em segundos</label>
-                                                <input asp-for="Duracao_msc" type="number" id="Duracao_msc" min="1" step="1">
-                                            </div>
+            <div class="campo">
+                <label for="Duracao_msc">Duração em segundos</label>
+                <input asp-for="Duracao_msc" type="number" id="Duracao_msc" min="1" step="1">
+            </div>
 
-                                            <div class="campo">
-                                                <label for="Producao">Produção</label>
-                                                <input asp-for="Producao" type="text" id="Producao" maxlength="100">
-                                            </div>
+            <div class="campo">
+                <label for="Producao">Produção</label>
+                <input asp-for="Producao" type="text" id="Producao" maxlength="100">
+            </div>
 
-                                            <div class="campo">
-                                                <label for="Idioma">Idioma</label>
-                                                <input asp-for="Idioma" type="text" id="Idioma" maxlength="50">
-                                            </div>
-                                        </div>
+            <div class="campo">
+                <label for="Idioma">Idioma</label>
+                <input asp-for="Idioma" type="text" id="Idioma" maxlength="50">
+            </div>
+        </div>
 
-                                        <fieldset class="grupo-campos">
-                                            <legend>Gêneros</legend>
+        <fieldset class="grupo-campos">
+            <legend>Gêneros</legend>
 
-                                            <div class="opcoes">
-                                                @foreach (var genero in Model.Generos)
-                                                {
-                                                    <label>
-                                                        <input type="checkbox" name="GenerosSelecionados" value="@genero.IdGenero"
-                                                               checked="@(Model.GenerosSelecionados.Contains(genero.IdGenero))">
-                                                        @genero.Nome
-                                                    </label>
-                                                }
-                                            </div>
-                                        </fieldset>
+            <div class="opcoes">
+                @foreach (var genero in Model.Generos)
+                {
+                    <label>
+                        <input type="checkbox"
+                               name="GenerosSelecionados"
+                               value="@genero.IdGenero"
+                               checked="@(Model.GenerosSelecionados.Contains(genero.IdGenero))">
+                        @genero.Nome
+                    </label>
+                }
+            </div>
+        </fieldset>
 
-                                        <div class="acoes">
-                                            <button type="submit" class="botao botao-primario">Cadastrar música</button>
-                                            <a asp-controller="Musicas" asp-action="Index" class="botao botao-secundario">Cancelar</a>
-                                        </div>
+        <div class="acoes">
+            <button type="submit" class="botao botao-primario">
+                Cadastrar música
+            </button>
 
-                                        <p class="status" role="status"></p>
-                                    </form>
+            <a asp-controller="Musicas"
+               asp-action="Index"
+               class="botao botao-secundario">
+                Cancelar
+            </a>
+        </div>
 
-                                    @section Scripts {
-                                        <script>
-                                            const arquivoImagem = document.getElementById("ArquivoImagem");
-                                            const previa = document.querySelector(".previa");
+        <p class="status" role="status"></p>
+    </form>
+</div>
 
-                                            const previaOriginal = previa.innerHTML;
+@section Scripts {
+    <script>
+        const arquivoImagem = document.getElementById("ArquivoImagem");
+        const previa = document.querySelector(".previa");
 
-                                            arquivoImagem.addEventListener("change", function () {
-                                                const arquivo = this.files[0];
+        const previaOriginal = previa.innerHTML;
 
-                                                if (!arquivo) {
-                                                    previa.innerHTML = previaOriginal;
-                                                    return;
-                                                }
+        arquivoImagem.addEventListener("change", function () {
+            const arquivo = this.files[0];
 
-                                                if (!arquivo.type.startsWith("image/")) {
-                                                    previa.innerHTML = previaOriginal;
-                                                    return;
-                                                }
+            if (!arquivo) {
+                previa.innerHTML = previaOriginal;
+                return;
+            }
 
-                                                const leitor = new FileReader();
+            if (!arquivo.type.startsWith("image/")) {
+                previa.innerHTML = previaOriginal;
+                return;
+            }
 
-                                                leitor.onload = function () {
-                                                    const imagem = document.createElement("img");
+            const leitor = new FileReader();
 
-                                                    imagem.src = leitor.result;
-                                                    imagem.alt = "Prévia da capa da música";
+            leitor.onload = function () {
+                const imagem = document.createElement("img");
 
-                                                    previa.innerHTML = "";
-                                                    previa.appendChild(imagem);
-                                                };
+                imagem.src = leitor.result;
+                imagem.alt = "Prévia da capa da música";
 
-                                                leitor.readAsDataURL(arquivo);
-                                            });
-                                        </script>
-                                    }
+                previa.innerHTML = "";
+                previa.appendChild(imagem);
+            };
 
-                                    <p class="texto-suave texto-pequeno">MusicHub</p>
-                                    <footer class="rodape">MusicHub · <a asp-controller="Home" asp-action="SobreNos">Sobre nós</a></footer>
-                                </main>
-                            </div>
-                        </body>
-
-                    </html>
+            leitor.readAsDataURL(arquivo);
+        });
+    </script>
+}

@@ -1,3 +1,4 @@
+
 @model IEnumerable<MusicHub_MVC.Models.Playlist>
 
 <h1>Todas as playlists</h1>
@@ -7,7 +8,7 @@
     <div class="card">
         <h3>@playlist.Nome</h3>
 
-        <p>Usuário: @playlist.IdUsuarioNavigation.Nome</p>
+        <p>Usuário: @playlist.IdUsuarioNavigation.NomeLegado</p>
 
         <p>Músicas: @playlist.QuantidadeMusicas</p>
     </div>

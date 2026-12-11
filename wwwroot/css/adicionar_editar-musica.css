@@ -1,7 +1,15 @@
 /* Cadastrar música | MusicHub */
 
 /* Rótulos, campos e seções de formulário. */
-.app .formulario { max-width: 840px; display: grid; gap: 19px; }
+.app .formulario {
+    width: 100%;
+    max-width: 840px;
+    margin: 0 auto 0 0;
+    align-self: flex-start;
+    display: grid;
+    gap: 19px;
+    box-sizing: border-box;
+}
 .app .formulario h2 { font-size: 1.15rem; }
 .app .campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .app .campo { display: grid; align-content: start; gap: 6px; min-width: 0; }
