@@ -37,8 +37,8 @@ public class HomeController : Controller
         else
         {
             artistas = artistas.Take(5);
-            albuns = albuns.Take(4);
-            musicas = musicas.Take(4);
+            albuns = albuns.Take(5);
+            musicas = musicas.Take(5);
         }
 
         model.Artistas = await artistas.ToListAsync(cancellationToken);
