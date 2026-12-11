@@ -50,13 +50,17 @@ public class HomeController : Controller
 
     [AllowAnonymous]
     [HttpGet]
-    public async Task<IActionResult> Artistas(int? id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Artistas(int? id, string? busca, CancellationToken cancellationToken)
     {
         var artistas = _context.Artista.AsNoTracking();
         if (id == null)
         {
+            busca = string.IsNullOrWhiteSpace(busca) ? null : busca.Trim();
+            if (busca != null)
+                artistas = artistas.Where(a => a.Nome.Contains(busca));
+
             var lista = await artistas.OrderBy(a => a.Nome).ThenBy(a => a.IdArtista).ToListAsync(cancellationToken);
-            return View(new CatalogoArtistasViewModel(lista, null, [], []));
+            return View(new CatalogoArtistasViewModel(lista, null, [], [], busca));
         }
 
         var artista = await artistas.SingleOrDefaultAsync(a => a.IdArtista == id, cancellationToken);
