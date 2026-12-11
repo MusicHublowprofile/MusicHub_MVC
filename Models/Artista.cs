@@ -11,8 +11,6 @@ public partial class Artista
 
     public string Nome { get; set; } = null!;
 
-    public int OuvindoAgora { get; set; }
-
     public string? Populares { get; set; }
 
     public string? Discografia { get; set; }

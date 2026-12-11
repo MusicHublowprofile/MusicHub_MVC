@@ -1,0 +1,175 @@
+.app .home-musical {
+    container-type: inline-size;
+    padding-inline: clamp(16px, 5cqw, 78px);
+}
+
+.home-musical .banner-home {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 33%);
+    align-items: center;
+    gap: clamp(24px, 6cqw, 80px);
+    padding: clamp(24px, 4cqw, 58px);
+    border: 1px solid var(--linha);
+    border-radius: 20px;
+    background: linear-gradient(110deg, #142555ef 26%, #172a3c9c),
+        #142555 url("../imagens/capa-home.svg") center 66% / cover no-repeat;
+    overflow: hidden;
+}
+
+.home-musical .chamada-home h1 {
+    max-width: 20ch;
+    font-size: clamp(1.55rem, 3.6cqw, 3.25rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+
+.home-musical .chamada-home p {
+    max-width: 34ch;
+    margin-block: 14px 24px;
+    font-size: clamp(.94rem, 1.45cqw, 1.2rem);
+    color: #ebeff8;
+}
+
+.home-musical .botao-catalogo {
+    padding-inline: 18px;
+    background: var(--gelo-branco);
+    color: var(--cinza-escuro);
+}
+
+.home-musical .botao-catalogo:hover {
+    background: #dce7ff;
+    color: var(--cinza-escuro);
+}
+
+.home-musical .capa-home {
+    display: block;
+    width: 100%;
+    max-width: 285px;
+    justify-self: end;
+    aspect-ratio: 469 / 476;
+    border-radius: 14px;
+    object-fit: cover;
+}
+
+.app .home-musical .secao-figma {
+    margin-block: clamp(28px, 5cqw, 66px);
+}
+
+.home-musical .cabecalho-catalogo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-bottom: clamp(14px, 2.2cqw, 25px);
+}
+
+.app .home-musical .cabecalho-catalogo :is(h1, h2) {
+    margin: 0;
+    font-size: clamp(1.22rem, 2.3cqw, 2rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.home-musical .cabecalho-catalogo a {
+    color: var(--destaque-claro);
+    font-size: .9rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.app .home-musical .resultado-busca {
+    margin: clamp(18px, 3cqw, 40px) 0 0;
+    text-align: left;
+}
+
+.home-musical .catalogo-vazio {
+    margin-block: 18px 48px;
+    padding: 18px;
+    border: 1px solid var(--linha);
+    border-radius: 12px;
+    background: var(--painel);
+}
+
+.app .home-musical .secao-figma .grade {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(12px, 2.25cqw, 27px);
+    align-items: stretch;
+}
+
+.app .home-musical .secao-figma .card {
+    overflow-wrap: anywhere;
+}
+
+.home-musical .retrato-artista {
+    width: min(100%, 154px);
+    margin-inline: auto;
+}
+
+.app .home-musical .secao-figma .card-artista h3 {
+    margin-top: 9px;
+    font-size: clamp(.84rem, 1.45cqw, 1.06rem);
+}
+
+.home-musical .card-artista h3 a:hover {
+    text-decoration: underline;
+}
+
+.app .home-musical .secao-figma .card-musica-figma {
+    padding: clamp(8px, 1cqw, 14px);
+    border: 1px solid var(--linha);
+    border-radius: 13px;
+    background: #212127;
+    text-align: left;
+}
+
+.app .home-musical .secao-figma .card-musica-figma .capa {
+    border-radius: 8px;
+}
+
+.app .home-musical .secao-figma .card-musica-figma h3 {
+    margin: 9px 0 3px;
+    font-size: clamp(.85rem, 1.5cqw, 1.1rem);
+    line-height: 1.32;
+}
+
+.app .home-musical .secao-figma .card-musica-figma p {
+    color: var(--secundario);
+    font-size: .8rem;
+}
+
+.home-musical .card-musica-figma .form-curtida {
+    margin-top: auto;
+    padding-top: 8px;
+    align-self: flex-end;
+}
+
+.home-musical [data-status-curtida]:empty {
+    margin: 0;
+}
+
+@container (max-width: 760px) {
+    .app .home-musical .secao-figma .grade {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 480px) {
+    .home-musical .banner-home {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 28%);
+        padding: 16px;
+        gap: 12px;
+        border-radius: 14px;
+    }
+
+    .home-musical .chamada-home p { margin-block: 10px 14px; }
+
+    .app .home-musical .secao-figma .grade-musicas-figma {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 312px) {
+    .home-musical .banner-home { grid-template-columns: minmax(0, 1fr); }
+    .home-musical .capa-home { display: none; }
+}

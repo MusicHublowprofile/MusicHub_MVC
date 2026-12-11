@@ -66,10 +66,6 @@
 }
 
 .artistas-admin .perfil-artista .capa { width: 100%; }
-.artistas-admin .ouvintes-artista { display: grid; gap: 3px; margin: 10px 0 18px; }
-.artistas-admin .ouvintes-artista dt { font-size: .875rem; }
-.artistas-admin .ouvintes-artista dd { margin: 0; font-weight: 600; }
-.artistas-admin .ouvintes-artista dd.texto-suave { font-weight: 400; }
 
 .artistas-admin .dados-artista {
     display: grid;

@@ -17,7 +17,7 @@ else if (Model is MusicHub_MVC.ViewModels.HomeViewModel home)
     <header class="topo topo-figma">
         <div class="identidade-figma"><a asp-controller="Home" asp-action="Index"><img src="~/imgs/musichub-visual/marca-home.svg" alt="MusicHub" /></a></div>
         <form asp-controller="Home" asp-action="Index" method="get" class="busca-figma" role="search"><label class="so-leitor" for="busca">Pesquisar</label><input type="search" id="busca" name="busca" value="@home.Busca" placeholder="Pesquisar" /><button type="submit" aria-label="Buscar"><span class="lupa-figma" aria-hidden="true"></span></button></form>
-        <div class="perfil-nav"><span class="atalho-perfil">@User.Identity?.Name</span></div>
+        <div class="perfil-nav"><a class="atalho-perfil" asp-controller="Perfil" asp-action="Index" aria-label="Meu Perfil">@User.Identity?.Name</a></div>
     </header>
 }
 else

@@ -60,7 +60,6 @@ public class ArtistaController : Controller
         var artista = new Artista
         {
             Nome = model.Nome.Trim(),
-            OuvindoAgora = model.OuvindoAgora ?? 0,
             Populares = model.Populares?.Trim(),
             Discografia = model.Discografia?.Trim()
         };
@@ -94,7 +93,6 @@ public class ArtistaController : Controller
         {
             IdArtista = artista.IdArtista,
             Nome = artista.Nome,
-            OuvindoAgora = artista.OuvindoAgora > 0 ? artista.OuvindoAgora : null,
             Populares = artista.Populares,
             Discografia = artista.Discografia,
             CaminhoImagem = _fotos.Disponivel(artista.CaminhoImagem)
@@ -123,7 +121,6 @@ public class ArtistaController : Controller
                 .Where(a => a.IdArtista == id && a.CaminhoImagem == artista.CaminhoImagem)
                 .ExecuteUpdateAsync(campos => campos
                     .SetProperty(a => a.Nome, model.Nome.Trim())
-                    .SetProperty(a => a.OuvindoAgora, model.OuvindoAgora ?? 0)
                     .SetProperty(a => a.Populares, model.Populares == null ? null : model.Populares.Trim())
                     .SetProperty(a => a.Discografia, model.Discografia == null ? null : model.Discografia.Trim())
                     .SetProperty(a => a.CaminhoImagem, fotoNova ?? artista.CaminhoImagem));
