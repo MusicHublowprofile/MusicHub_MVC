@@ -1,0 +1,80 @@
+@model MusicHub_MVC.ViewModels.DetalheMusicaViewModel
+@using MusicHub_MVC.Infraestrutura
+@using MusicHub_MVC.ViewModels
+@inject IWebHostEnvironment Ambiente
+@{
+    Layout = "_LayoutMusicHub";
+    var musica = Model.Musica;
+    ViewData["Title"] = musica.Nome;
+    var capa = Url.Content(FotosCatalogo.CapaMusica(Ambiente, musica.CaminhoImagem,
+        musica.IdAlbumNavigation?.CaminhoImagem));
+    var generos = musica.Musica_Genero.Select(g => g.IdGeneroNavigation.Nome).Distinct().OrderBy(g => g);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/detalhes-catalogo.css" asp-append-version="true" />
+}
+@section Scripts {
+    @if (User.IsInRole("Cliente"))
+    {
+        <script src="~/js/curtidas.js" asp-append-version="true" defer></script>
+    }
+}
+
+<div class="catalogo-detalhe">
+    <a href="@(Model.Retorno ?? Url.Action("Index"))" class="botao">Voltar</a>
+    <header class="destaque-detalhe">
+        @if (capa is not null)
+        {
+            <img class="capa-detalhe" src="@capa" alt="" />
+        }
+        else
+        {
+            <span class="capa-detalhe capa-ausente" aria-hidden="true">♫</span>
+        }
+        <div>
+            <p class="texto-suave">@(musica.IdAlbumNavigation is null ? "Single" : "Música")</p>
+            <h1>@musica.Nome</h1>
+            <p><a asp-action="Artistas" asp-route-id="@musica.IdArtista">@musica.IdArtistaNavigation.Nome</a></p>
+            <div class="acoes">
+                @if (musica.IdAlbumNavigation is not null)
+                {
+                    <a asp-action="Album" asp-route-id="@musica.IdAlbum"
+                       asp-route-retorno="@Url.Action("Musica", new { id = musica.IdMusica })" class="botao">
+                        Ver álbum: @musica.IdAlbumNavigation.Titulo
+                    </a>
+                }
+                @if (User.IsInRole("Cliente"))
+                {
+                    <partial name="_BotaoCurtida" model="@(new BotaoCurtidaViewModel(musica.IdMusica, musica.Nome, Model.Curtida))" />
+                }
+            </div>
+        </div>
+    </header>
+    <p class="status" role="status" data-status-curtida></p>
+    @if (musica.Duracao_msc is >= 0 || musica.Numero_faixa is > 0 || generos.Any()
+        || !string.IsNullOrWhiteSpace(musica.Idioma) || !string.IsNullOrWhiteSpace(musica.Producao))
+    {
+        <dl class="creditos-detalhe">
+            @if (musica.Duracao_msc is >= 0)
+            {
+                <div><dt>Duração</dt><dd>@DetalhesCatalogo.FormatarDuracao(musica.Duracao_msc.Value)</dd></div>
+            }
+            @if (musica.Numero_faixa is > 0)
+            {
+                <div><dt>Faixa</dt><dd>@musica.Numero_faixa</dd></div>
+            }
+            @if (generos.Any())
+            {
+                <div><dt>Gêneros</dt><dd>@string.Join(", ", generos)</dd></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(musica.Idioma))
+            {
+                <div><dt>Idioma</dt><dd>@musica.Idioma</dd></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(musica.Producao))
+            {
+                <div><dt>Produção</dt><dd>@musica.Producao</dd></div>
+            }
+        </dl>
+    }
+</div>

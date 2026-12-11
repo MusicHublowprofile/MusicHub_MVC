@@ -1,0 +1,73 @@
+@model MusicHub_MVC.ViewModels.DetalheAlbumViewModel
+@using MusicHub_MVC.Infraestrutura
+@using MusicHub_MVC.ViewModels
+@inject IWebHostEnvironment Ambiente
+@{
+    Layout = "_LayoutMusicHub";
+    var album = Model.Album;
+    ViewData["Title"] = album.Titulo;
+    var capa = Url.Content(FotosCatalogo.Disponivel(Ambiente, album.CaminhoImagem));
+    var cliente = User.IsInRole("Cliente");
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/detalhes-catalogo.css" asp-append-version="true" />
+}
+@section Scripts {
+    @if (cliente)
+    {
+        <script src="~/js/curtidas.js" asp-append-version="true" defer></script>
+    }
+}
+
+<div class="catalogo-detalhe">
+    <a href="@(Model.Retorno ?? Url.Action("Index"))" class="botao">Voltar</a>
+    <header class="destaque-detalhe">
+        @if (capa is not null)
+        {
+            <img class="capa-detalhe" src="@capa" alt="" />
+        }
+        else
+        {
+            <span class="capa-detalhe capa-ausente" aria-hidden="true">▣</span>
+        }
+        <div>
+            <p class="texto-suave">Álbum</p>
+            <h1>@album.Titulo</h1>
+            <p><a asp-action="Artistas" asp-route-id="@album.IdArtista">@album.IdArtistaNavigation.Nome</a></p>
+            <p class="texto-suave">
+                @album.QuantidadeMusicas @(album.QuantidadeMusicas == 1 ? "faixa cadastrada" : "faixas cadastradas")
+                @if (album.Duracao_album > 0)
+                {
+                    <text> · @DetalhesCatalogo.FormatarDuracao(album.Duracao_album)</text>
+                }
+            </p>
+        </div>
+    </header>
+
+    <section class="secao" aria-labelledby="titulo-faixas">
+        <h2 id="titulo-faixas">Faixas</h2>
+        @if (album.Musica.Count == 0)
+        {
+            <p class="vazio">Nenhuma música cadastrada neste álbum.</p>
+        }
+        else
+        {
+            <ul class="faixas-detalhe">
+                @foreach (var faixa in album.Musica)
+                {
+                    <li>
+                        <span class="numero-detalhe texto-suave" aria-label="@(faixa.Numero_faixa is > 0 ? $"Faixa {faixa.Numero_faixa}" : "Faixa sem número")">@(faixa.Numero_faixa is > 0 ? faixa.Numero_faixa.ToString() : "—")</span>
+                        <a asp-action="Musica" asp-route-id="@faixa.IdMusica"
+                           asp-route-retorno="@Url.Action("Album", new { id = album.IdAlbum })">@faixa.Nome</a>
+                        <span class="texto-suave">@(faixa.Duracao_msc is >= 0 ? DetalhesCatalogo.FormatarDuracao(faixa.Duracao_msc.Value) : "—")</span>
+                        @if (cliente)
+                        {
+                            <partial name="_BotaoCurtida" model="@(new BotaoCurtidaViewModel(faixa.IdMusica, faixa.Nome, Model.Curtidas.Contains(faixa.IdMusica)))" />
+                        }
+                    </li>
+                }
+            </ul>
+        }
+        <p class="status" role="status" data-status-curtida></p>
+    </section>
+</div>

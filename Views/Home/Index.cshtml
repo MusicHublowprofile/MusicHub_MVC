@@ -6,6 +6,7 @@
     Layout = "~/Views/Shared/_LayoutMusicHub.cshtml";
     ViewData["Title"] = "Início";
     ViewData["ClasseBody"] = "tela-figma";
+    var retorno = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
     var pesquisando = !string.IsNullOrWhiteSpace(Model.Busca);
     var temResultados = Model.Artistas.Count + Model.Albuns.Count + Model.Musicas.Count > 0;
 }
@@ -75,15 +76,17 @@
                 {
                     var capa = Url.Content(FotosCatalogo.Disponivel(Ambiente, album.CaminhoImagem));
                     <article class="card card-musica-figma">
-                        @if (capa != null)
-                        {
-                            <img class="capa" src="@capa" alt="" loading="lazy" />
-                        }
-                        else
-                        {
-                            <div class="capa capa-placeholder" aria-hidden="true">▣</div>
-                        }
-                        <h3>@album.Titulo</h3>
+                        <a class="capa-link" asp-action="Album" asp-route-id="@album.IdAlbum" asp-route-retorno="@retorno">
+                            @if (capa != null)
+                            {
+                                <img class="capa" src="@capa" alt="" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="capa capa-placeholder" aria-hidden="true">▣</div>
+                            }
+                            <h3>@album.Titulo</h3>
+                        </a>
                         <p class="texto-suave texto-pequeno">@album.IdArtistaNavigation.Nome</p>
                     </article>
                 }
