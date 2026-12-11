@@ -178,22 +178,24 @@ public partial class AppDbContext : DbContext
                 .HasConstraintName("FK_MusicaGenero_Musica");
         });
 
-        modelBuilder.Entity<Playlist>(entity =>
-        {
-            entity.HasKey(e => e.IdPlaylist).HasName("PK__Playlist__72ACF23B790DF749");
+       
+modelBuilder.Entity<Playlist>(entity =>
+{
+    entity.HasKey(e => e.IdPlaylist).HasName("PK__Playlist__72ACF23B790DF749");
 
-            entity.Property(e => e.CaminhoImagem)
-                .HasMaxLength(255)
-                .IsUnicode(false);
-            entity.Property(e => e.Nome)
-                .HasMaxLength(50)
-                .IsUnicode(false);
+    entity.Property(e => e.CaminhoImagem)
+        .HasMaxLength(255)
+        .IsUnicode(false);
+    entity.Property(e => e.Nome)
+        .HasMaxLength(50)
+        .IsUnicode(false);
 
-            entity.HasOne(d => d.IdClienteNavigation).WithMany(p => p.Playlist)
-                .HasForeignKey(d => d.IdCliente)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Playlist_Cliente");
-        });
+    entity.HasOne(d => d.IdUsuarioNavigation).WithMany()
+        .HasForeignKey(d => d.IdUsuario)
+        .OnDelete(DeleteBehavior.ClientSetNull)
+        .HasConstraintName("FK_Playlist_Usuario");
+});
+
 
         modelBuilder.Entity<Playlist_Musica>(entity =>
         {

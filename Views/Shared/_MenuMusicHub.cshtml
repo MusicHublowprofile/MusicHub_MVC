@@ -22,9 +22,22 @@
         @if (autenticado)
         {
              <a class="nav-link" asp-controller="Perfil" asp-action="Index"><span class="nav-icone" aria-hidden="true">♙</span>Meu Perfil</a>
-            if (cliente && Existe("Playlist"))
-            { <a class="nav-link" asp-controller="Playlist" asp-action="Index"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</a> }
-            else { <span class="nav-link" aria-disabled="true"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</span> }
+            
+if (cliente && Existe("Playlist"))
+{
+    <a class="nav-link" asp-controller="Playlist" asp-action="Index">
+        <span class="nav-icone" aria-hidden="true">≡</span>
+        Minhas playlists
+    </a>
+}
+else
+{
+    <span class="nav-link" aria-disabled="true">
+        <span class="nav-icone" aria-hidden="true">≡</span>
+        Minhas playlists
+    </span>
+}
+
             if (cliente)
             {
                 <a class="nav-link" asp-controller="Curtidas" asp-action="Index" aria-current="@(controllerAtual == "Curtidas" ? "page" : null)"><span class="nav-icone" aria-hidden="true">♡</span>Músicas curtidas</a>
