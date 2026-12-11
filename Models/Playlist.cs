@@ -7,7 +7,7 @@ public partial class Playlist
 {
     public int IdPlaylist { get; set; }
 
-    public int IdCliente { get; set; }
+    public int IdUsuario { get; set; }
 
     public string Nome { get; set; } = null!;
 
@@ -15,7 +15,7 @@ public partial class Playlist
 
     public string? CaminhoImagem { get; set; }
 
-    public virtual Cliente IdClienteNavigation { get; set; } = null!;
+    public virtual Usuario IdUsuarioNavigation { get; set; } = null!;
 
     public virtual ICollection<Playlist_Musica> Playlist_Musica { get; set; } = new List<Playlist_Musica>();
 }

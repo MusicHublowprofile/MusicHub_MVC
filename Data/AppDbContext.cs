@@ -136,7 +136,8 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdMusica).HasName("PK__Musica__F026ACA754FCCB92");
 
-            entity.ToTable(tb => tb.HasTrigger("trg_Musica_AtualizaAlbum"));
+            // Permite a transição com ou sem o gatilho antigo no SQL Server.
+            entity.ToTable(tb => tb.UseSqlOutputClause(false));
 
             entity.Property(e => e.CaminhoImagem)
                 .HasMaxLength(255)
@@ -189,10 +190,10 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(50)
                 .IsUnicode(false);
 
-            entity.HasOne(d => d.IdClienteNavigation).WithMany(p => p.Playlist)
-                .HasForeignKey(d => d.IdCliente)
+            entity.HasOne(d => d.IdUsuarioNavigation).WithMany(p => p.Playlist)
+                .HasForeignKey(d => d.IdUsuario)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Playlist_Cliente");
+                .HasConstraintName("FK_Playlist_Usuario");
         });
 
         modelBuilder.Entity<Playlist_Musica>(entity =>

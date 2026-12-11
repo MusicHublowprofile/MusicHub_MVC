@@ -1,4 +1,6 @@
 
+using System.Data;
+using System.Data.Common;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -14,11 +16,13 @@ namespace MusicHub_MVC.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _environment;
+        private readonly FotosCatalogo _fotos;
 
         public MusicasController(AppDbContext context, IWebHostEnvironment environment)
         {
             _context = context;
             _environment = environment;
+            _fotos = new FotosCatalogo(environment, "imgs/musicas/");
         }
 
 
@@ -179,53 +183,17 @@ namespace MusicHub_MVC.Controllers
                 ModelState.AddModelError("GenerosSelecionados", "Um ou mais gêneros não foram encontrados.");
             }
 
-            string extensao = "";
-
-            if (viewModel.ArquivoImagem != null)
-            {
-                extensao = Path.GetExtension(viewModel.ArquivoImagem.FileName).ToLowerInvariant();
-
-                string[] extensoesPermitidas = { ".jpg", ".jpeg", ".png", ".webp" };
-
-                if (!extensoesPermitidas.Contains(extensao) ||
-                    !viewModel.ArquivoImagem.ContentType.StartsWith("image/") ||
-                    viewModel.ArquivoImagem.Length > 5 * 1024 * 1024)
-                {
-                    ModelState.AddModelError("ArquivoImagem", "Selecione uma imagem JPG, PNG ou WEBP de até 5 MB.");
-                }
-            }
-
             if (!ModelState.IsValid)
             {
                 await CarregarListas(viewModel);
                 return View(viewModel);
             }
 
-            string? caminhoImagem = null;
-
-            if (viewModel.ArquivoImagem != null)
+            var fotoNova = await _fotos.Receber(viewModel.ArquivoImagem, ModelState);
+            if (!ModelState.IsValid)
             {
-                string pastaImagens = Path.Combine(
-                    _environment.WebRootPath,
-                    "imgs",
-                    "musicas"
-                );
-
-                Directory.CreateDirectory(pastaImagens);
-
-                string nomeArquivo = Guid.NewGuid().ToString() + extensao;
-
-                string caminhoCompleto = Path.Combine(
-                    pastaImagens,
-                    nomeArquivo
-                );
-
-                using (var stream = new FileStream(caminhoCompleto, FileMode.Create))
-                {
-                    await viewModel.ArquivoImagem.CopyToAsync(stream);
-                }
-
-                caminhoImagem = "/imgs/musicas/" + nomeArquivo;
+                await CarregarListas(viewModel);
+                return View(viewModel);
             }
 
             var musica = new Musica
@@ -237,25 +205,25 @@ namespace MusicHub_MVC.Controllers
                 Duracao_msc = viewModel.Duracao_msc,
                 Producao = viewModel.Producao,
                 Idioma = viewModel.Idioma,
-                CaminhoImagem = caminhoImagem
+                CaminhoImagem = fotoNova
             };
 
-            _context.Musica.Add(musica);
-
-            await _context.SaveChangesAsync();
-
             foreach (var idGenero in viewModel.GenerosSelecionados.Distinct())
+                musica.Musica_Genero.Add(new Musica_Genero { IdGenero = idGenero });
+
+            _context.Musica.Add(musica);
+            try
             {
-                var musicaGenero = new Musica_Genero
-                {
-                    IdMusica = musica.IdMusica,
-                    IdGenero = idGenero
-                };
-
-                _context.Musica_Genero.Add(musicaGenero);
+                await SalvarComTotaisDosAlbuns(musica, musica.IdAlbum);
             }
-
-            await _context.SaveChangesAsync();
+            catch (Exception ex) when (ex is DbUpdateException or DbException or OverflowException)
+            {
+                _fotos.Remover(fotoNova);
+                ModelState.AddModelError(string.Empty, "Não foi possível cadastrar a música. Tente novamente.");
+                _context.ChangeTracker.Clear();
+                await CarregarListas(viewModel);
+                return View(viewModel);
+            }
 
             return RedirectToAction(nameof(Index));
         }
@@ -330,22 +298,6 @@ namespace MusicHub_MVC.Controllers
             if (generosExistentes.Count != viewModel.GenerosSelecionados.Distinct().Count())
                 ModelState.AddModelError("GenerosSelecionados", "Um ou mais gêneros não foram encontrados.");
 
-            string extensao = "";
-
-            if (viewModel.ArquivoImagem != null)
-            {
-                extensao = Path.GetExtension(viewModel.ArquivoImagem.FileName).ToLowerInvariant();
-
-                string[] extensoesPermitidas = { ".jpg", ".jpeg", ".png", ".webp" };
-
-                if (!extensoesPermitidas.Contains(extensao) ||
-                    !viewModel.ArquivoImagem.ContentType.StartsWith("image/") ||
-                    viewModel.ArquivoImagem.Length > 5 * 1024 * 1024)
-                {
-                    ModelState.AddModelError("ArquivoImagem", "Selecione uma imagem JPG, PNG ou WEBP de até 5 MB.");
-                }
-            }
-
             if (!ModelState.IsValid)
             {
                 viewModel.CaminhoImagemAtual = FotosCatalogo.CapaMusica(_environment, musica.CaminhoImagem, musica.IdAlbumNavigation?.CaminhoImagem);
@@ -353,22 +305,12 @@ namespace MusicHub_MVC.Controllers
                 return View(viewModel);
             }
 
-            string? caminhoImagem = musica.CaminhoImagem;
-
-            if (viewModel.ArquivoImagem != null)
+            viewModel.CaminhoImagemAtual = FotosCatalogo.CapaMusica(_environment, musica.CaminhoImagem, musica.IdAlbumNavigation?.CaminhoImagem);
+            var fotoNova = await _fotos.Receber(viewModel.ArquivoImagem, ModelState);
+            if (!ModelState.IsValid)
             {
-                string pastaImagens = Path.Combine(_environment.WebRootPath, "imgs", "musicas");
-                Directory.CreateDirectory(pastaImagens);
-
-                string nomeArquivo = Guid.NewGuid().ToString() + extensao;
-                string caminhoCompleto = Path.Combine(pastaImagens, nomeArquivo);
-
-                using (var stream = new FileStream(caminhoCompleto, FileMode.Create))
-                {
-                    await viewModel.ArquivoImagem.CopyToAsync(stream);
-                }
-
-                caminhoImagem = "/imgs/musicas/" + nomeArquivo;
+                await CarregarListas(viewModel);
+                return View(viewModel);
             }
 
             musica.Nome = viewModel.Nome;
@@ -378,20 +320,26 @@ namespace MusicHub_MVC.Controllers
             musica.Duracao_msc = viewModel.Duracao_msc;
             musica.Producao = viewModel.Producao;
             musica.Idioma = viewModel.Idioma;
-            musica.CaminhoImagem = caminhoImagem;
+            musica.CaminhoImagem = fotoNova ?? musica.CaminhoImagem;
 
-            _context.Musica_Genero.RemoveRange(musica.Musica_Genero);
+            var generosAtuais = musica.Musica_Genero.Select(mg => mg.IdGenero).ToArray();
+            _context.Musica_Genero.RemoveRange(musica.Musica_Genero
+                .Where(mg => !viewModel.GenerosSelecionados.Contains(mg.IdGenero)));
+            foreach (var idGenero in viewModel.GenerosSelecionados.Except(generosAtuais))
+                musica.Musica_Genero.Add(new Musica_Genero { IdGenero = idGenero });
 
-            foreach (var idGenero in viewModel.GenerosSelecionados.Distinct())
+            try
             {
-                _context.Musica_Genero.Add(new Musica_Genero
-                {
-                    IdMusica = musica.IdMusica,
-                    IdGenero = idGenero
-                });
+                await SalvarComTotaisDosAlbuns(musica, musica.IdAlbum);
             }
-
-            await _context.SaveChangesAsync();
+            catch (Exception ex) when (ex is DbUpdateException or DbException or OverflowException)
+            {
+                _fotos.Remover(fotoNova);
+                ModelState.AddModelError(string.Empty, "Não foi possível editar a música. Tente novamente.");
+                _context.ChangeTracker.Clear();
+                await CarregarListas(viewModel);
+                return View(viewModel);
+            }
 
             return RedirectToAction(nameof(Index));
         }
@@ -408,6 +356,9 @@ namespace MusicHub_MVC.Controllers
             if (musica == null)
                 return NotFound();
 
+            if (await _context.Playlist_Musica.AnyAsync(v => v.IdMusica == id))
+                return Conflict("Retire a música das playlists vinculadas antes de excluí-la.");
+
             string? caminhoImagem = musica.CaminhoImagem;
 
             _context.Musica_Genero.RemoveRange(musica.Musica_Genero);
@@ -415,7 +366,18 @@ namespace MusicHub_MVC.Controllers
 
             _context.Musica.Remove(musica);
 
-            await _context.SaveChangesAsync();
+            try
+            {
+                await SalvarComTotaisDosAlbuns(musica, null);
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 547 })
+            {
+                return Conflict("A música possui vínculos que impedem sua exclusão.");
+            }
+            catch (Exception ex) when (ex is DbUpdateException or DbException or OverflowException)
+            {
+                return Conflict("Não foi possível excluir a música. Tente novamente.");
+            }
 
             if (!string.IsNullOrWhiteSpace(caminhoImagem))
             {
@@ -436,6 +398,37 @@ namespace MusicHub_MVC.Controllers
             TempData["SucessoMusica"] = "Música excluída com sucesso!";
 
             return RedirectToAction(nameof(Index));
+        }
+
+        private async Task SalvarComTotaisDosAlbuns(Musica musica, int? albumDestino)
+        {
+            await using var transacao = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+
+            int? albumAnterior = musica.IdMusica > 0
+                ? await _context.Musica.Where(m => m.IdMusica == musica.IdMusica)
+                    .Select(m => m.IdAlbum).SingleOrDefaultAsync()
+                : null;
+
+            if (albumDestino is int destino && !await _context.Album
+                .AnyAsync(a => a.IdAlbum == destino && a.IdArtista == musica.IdArtista))
+                throw new DbUpdateConcurrencyException("O álbum não está mais disponível para o artista.");
+
+            await _context.SaveChangesAsync();
+
+            foreach (int id in new[] { albumAnterior, albumDestino }.OfType<int>().Distinct().Order())
+            {
+                var duracoes = await _context.Musica.Where(m => m.IdAlbum == id)
+                    .Select(m => m.Duracao_msc ?? 0)
+                    .ToListAsync();
+
+                int quantidade = duracoes.Count;
+                int duracao = duracoes.Sum();
+                await _context.Album.Where(a => a.IdAlbum == id)
+                    .ExecuteUpdateAsync(c => c.SetProperty(a => a.QuantidadeMusicas, quantidade)
+                        .SetProperty(a => a.Duracao_album, duracao));
+            }
+
+            await transacao.CommitAsync();
         }
     }
 }
