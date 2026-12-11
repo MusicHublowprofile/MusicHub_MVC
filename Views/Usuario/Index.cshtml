@@ -29,7 +29,7 @@
 <p class="texto-suave texto-pequeno">Os indicadores incluem contas ativas e excluídas.</p>
 <form class="filtros" role="search" asp-action="Index" method="get">
     <div class="campo filtro-busca">
-        <label for="busca">Buscar por nome ou e-mail</label>
+        <label for="busca">Buscar por nome de usuário ou e-mail</label>
         <input type="search" id="busca" name="busca" value="@busca" placeholder="Digite para buscar" />
     </div>
     <div class="campo">
@@ -58,8 +58,7 @@
         <caption class="so-leitor">Usuários cadastrados</caption>
         <thead>
             <tr>
-                <th scope="col">Nome</th>
-                <th scope="col">Nome de exibição</th>
+                <th scope="col">Nome de usuário</th>
                 <th scope="col">E-mail</th>
                 <th scope="col">Perfil</th>
                 <th scope="col">Status</th>
@@ -76,10 +75,9 @@
                     @if (!string.IsNullOrWhiteSpace(usuario.CaminhoFoto))
                     { <img class="miniatura redonda" src="@Url.Content(usuario.CaminhoFoto)" alt="" loading="lazy" /> }
                     else
-                    { <span class="miniatura redonda miniatura-vazia" aria-hidden="true">@(string.IsNullOrWhiteSpace(usuario.Nome) ? "?" : usuario.Nome.Trim()[0].ToString().ToUpperInvariant())</span> }
-                    <strong>@usuario.Nome</strong>
+                    { <span class="miniatura redonda miniatura-vazia" aria-hidden="true">@usuario.NomeUsuario[0].ToString().ToUpperInvariant()</span> }
+                    <strong>@usuario.NomeUsuario</strong>
                 </div></td>
-                <td>@(usuario.NomeExibicao ?? "—")</td>
                 <td>@usuario.Email</td>
                 <td><span class="etiqueta">@tipo</span></td>
                 <td><span class="etiqueta @(usuario.Excluido ? "etiqueta-inativa" : "etiqueta-ativa")">@(usuario.Excluido ? "Excluído" : "Ativo")</span></td>
@@ -100,7 +98,7 @@
             </tr>
         }
         @if (!Model.Any())
-        { <tr><td colspan="7" class="vazio">Nenhum usuário encontrado.</td></tr> }
+        { <tr><td colspan="6" class="vazio">Nenhum usuário encontrado.</td></tr> }
         </tbody>
     </table>
 </div>

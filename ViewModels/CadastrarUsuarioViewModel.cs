@@ -5,12 +5,10 @@ namespace MusicHub_MVC.ViewModels;
 
 public class CadastrarUsuarioViewModel
 {
-    [Required(ErrorMessage = "Informe o nome completo.")]
+    [Required(ErrorMessage = "Informe o nome de usuário.")]
     [StringLength(100)]
-    public string Nome { get; set; } = string.Empty;
-
-    [StringLength(100)]
-    public string? NomeExibicao { get; set; }
+    [Display(Name = "Nome de usuário")]
+    public string NomeUsuario { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Informe o e-mail.")]
     [EmailAddress(ErrorMessage = "Informe um e-mail válido.")]
@@ -29,12 +27,6 @@ public class CadastrarUsuarioViewModel
 
     [Required(ErrorMessage = "Selecione o perfil.")]
     public string TipoUsuario { get; set; } = string.Empty;
-
-    [StringLength(20)]
-    public string? Celular { get; set; }
-
-    [DataType(DataType.Date)]
-    public DateOnly? DataNascimento { get; set; }
 
     public IFormFile? Foto { get; set; }
 }

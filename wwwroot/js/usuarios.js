@@ -1,12 +1,8 @@
 const perfil = document.querySelector('[data-profile]');
 if (perfil) {
     function atualizarPerfil() {
-        document.querySelectorAll('[data-client-field]').forEach(campo => {
-            campo.hidden = perfil.value !== 'Cliente';
-            campo.disabled = campo.hidden;
-        });
-        const nome = document.querySelector('#Nome');
-        if (nome) nome.maxLength = perfil.value === 'Administrador' ? 50 : 100;
+        const nomeUsuario = document.querySelector('#NomeUsuario');
+        if (nomeUsuario) nomeUsuario.maxLength = perfil.value === 'Administrador' ? 50 : 100;
     }
     perfil.addEventListener('change', atualizarPerfil);
     atualizarPerfil();

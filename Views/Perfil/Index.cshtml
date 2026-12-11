@@ -50,15 +50,9 @@
         </div>
 
         <div class="campo">
-            <label asp-for="Nome">Nome completo *</label>
-            <input asp-for="Nome" autocomplete="name" maxlength="100" required placeholder="Digite seu nome completo" />
-            <span asp-validation-for="Nome" class="erro"></span>
-        </div>
-
-        <div class="campo">
-            <label asp-for="NomeExibicao">Nome de exibição</label>
-            <input asp-for="NomeExibicao" maxlength="100" placeholder="Como você será chamado" />
-            <span asp-validation-for="NomeExibicao" class="erro"></span>
+            <label asp-for="NomeUsuario">Nome de usuário *</label>
+            <input asp-for="NomeUsuario" autocomplete="username" maxlength="100" required placeholder="Digite seu nome de usuário" />
+            <span asp-validation-for="NomeUsuario" class="erro"></span>
         </div>
 
         <div class="campo">

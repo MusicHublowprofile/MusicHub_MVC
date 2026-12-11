@@ -51,7 +51,7 @@
         <section class="secao secao-figma secao-artistas" aria-labelledby="titulo-artistas">
             <header class="cabecalho-catalogo">
                 <h2 id="titulo-artistas">@(pesquisando ? "Artistas" : "Artistas em destaque")</h2>
-                <a asp-action="Artistas">Ver todos os artistas</a>
+                <a asp-action="Artistas" class="link-explorar-artistas">Ver todos os artistas <span aria-hidden="true">→</span></a>
             </header>
             @if (Model.Artistas.Count == 0)
             {

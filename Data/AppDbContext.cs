@@ -233,10 +233,12 @@ modelBuilder.Entity<Playlist>(entity =>
             entity.Property(e => e.Email)
                 .HasMaxLength(150)
                 .IsUnicode(false);
-            entity.Property(e => e.Nome)
+            entity.Property(e => e.NomeLegado)
+                .HasColumnName("Nome")
                 .HasMaxLength(100)
                 .IsUnicode(false);
-            entity.Property(e => e.NomeExibicao)
+            entity.Property(e => e.NomeUsuarioCadastrado)
+                .HasColumnName("NomeExibicao")
                 .HasMaxLength(100)
                 .IsUnicode(false);
             entity.Property(e => e.Senha)

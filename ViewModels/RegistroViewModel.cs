@@ -4,13 +4,10 @@ namespace MusicHub_MVC.ViewModels;
 
 public class RegistroViewModel
 {
-    [Required(ErrorMessage = "Informe seu nome.")]
+    [Required(ErrorMessage = "Informe o nome de usuário.")]
     [StringLength(100)]
-    public string Nome { get; set; } = string.Empty;
-
-    [Display(Name = "Nome de exibição")]
-    [StringLength(100)]
-    public string? NomeExibicao { get; set; }
+    [Display(Name = "Nome de usuário")]
+    public string NomeUsuario { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Informe seu e-mail.")]
     [EmailAddress(ErrorMessage = "Informe um e-mail válido.")]
@@ -28,14 +25,6 @@ public class RegistroViewModel
     [DataType(DataType.Password)]
     [Display(Name = "Confirme sua senha")]
     public string ConfirmarSenha { get; set; } = string.Empty;
-
-    [StringLength(20)]
-    [DataType(DataType.PhoneNumber)]
-    public string? Celular { get; set; }
-
-    [DataType(DataType.Date)]
-    [Display(Name = "Data de nascimento")]
-    public DateOnly? DataNascimento { get; set; }
 
     [Display(Name = "Sou administrador")]
     public bool SouAdministrador { get; set; }

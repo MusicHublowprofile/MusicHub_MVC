@@ -37,16 +37,10 @@
             <span asp-validation-for="TipoUsuario" class="erro"></span>
         </div>
         <div class="campo">
-            <label asp-for="Nome">Nome completo *</label>
-            <input asp-for="Nome" autocomplete="name" maxlength="100" required placeholder="Digite o nome completo" />
-            <span asp-validation-for="Nome" class="erro"></span>
-        </div>
-        <div class="campo">
-            <label asp-for="NomeExibicao">Nome de exibição</label>
-            <input asp-for="NomeExibicao" maxlength="100" placeholder="Como será chamado" />
-            <span asp-validation-for="NomeExibicao" class="erro"></span>
-        </div>
-        <div class="campo">
+            <label asp-for="NomeUsuario">Nome de usuário *</label>
+            <input asp-for="NomeUsuario" autocomplete="username" maxlength="100" required placeholder="Digite o nome de usuário" />
+            <span asp-validation-for="NomeUsuario" class="erro"></span>
+        </div>        <div class="campo">
             <label asp-for="Email">E-mail *</label>
             <input asp-for="Email" autocomplete="email" type="email" maxlength="150" required placeholder="usuario@email.com" />
             <span asp-validation-for="Email" class="erro"></span>
@@ -63,23 +57,7 @@
         </div>
     </div>
 
-    <fieldset class="grupo-campos" data-client-field>
-        <legend>Dados do cliente</legend>
-        <div class="campos">
-                <div class="campo">
-                    <label asp-for="Celular">Celular</label>
-                    <input asp-for="Celular" autocomplete="tel" type="tel" maxlength="20" placeholder="(11) 99999-9999" />
-                    <span asp-validation-for="Celular" class="erro"></span>
-                </div>
-                <div class="campo">
-                    <label asp-for="DataNascimento">Data de nascimento</label>
-                    <input asp-for="DataNascimento" type="date" asp-format="{0:yyyy-MM-dd}" max="@(DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd"))" />
-                    <span asp-validation-for="DataNascimento" class="erro"></span>
-                </div>
-        </div>
-    </fieldset>
-
-    <p class="ajuda">* Campos obrigatórios. Nome de administrador: até 50 caracteres.</p>
+    <p class="ajuda">* Campos obrigatórios. Nome de usuário do administrador: até 50 caracteres.</p>
     <div class="acoes">
         <button type="submit" class="botao botao-primario">Cadastrar usuário</button>
         <a asp-action="Index" class="botao">Cancelar</a>
