@@ -22,7 +22,7 @@
 <section class="banner-perfil banner-catalogo"><div class="continuar-perfil"><h1>Bem-vindo, @User.Identity?.Name</h1><p>Descubra novas músicas e encontre seus artistas favoritos.</p></div></section>
 @if (pesquisando) { <p class="vazio resultado-busca">Resultados para “@Model.Busca” · <a asp-action="Index">Limpar busca</a></p> }
 <section class="secao secao-figma secao-artistas">
-    <h2>@(pesquisando ? "Artistas" : "Artistas em alta")</h2>
+    <h2>@(pesquisando ? "Artistas" : "Artistas em destaque")</h2>
     @if (Model.Artistas.Count == 0) { <p class="vazio">Nenhum artista encontrado.</p> }
     <partial name="_ArtistasCatalogo" model="Model.Artistas" />
 </section>

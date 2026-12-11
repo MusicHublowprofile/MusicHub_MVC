@@ -1,9 +1,7 @@
 @model MusicHub_MVC.Models.Artista
-@using System.Globalization
 @{
     Layout = "_LayoutMusicHub";
     ViewData["Title"] = "Gerenciar artista";
-    var cultura = CultureInfo.GetCultureInfo("pt-BR");
 }
 
 @section Styles {
@@ -32,10 +30,6 @@
 
         <div>
             <h1 id="nome-artista">@Model.Nome</h1>
-            <dl class="ouvintes-artista">
-                <dt class="texto-suave">Ouvintes registrados</dt>
-                <dd class="@(Model.OuvindoAgora > 0 ? null : "texto-suave")">@(Model.OuvindoAgora > 0 ? Model.OuvindoAgora.ToString("N0", cultura) : "Não informado")</dd>
-            </dl>
             <div class="acoes">
                 <a asp-action="Editar" asp-route-id="@Model.IdArtista" class="botao botao-primario">Editar artista</a>
                 <form asp-action="Excluir" asp-route-id="@Model.IdArtista" method="post" data-confirm="Deseja excluir este artista? Esta ação é definitiva.">

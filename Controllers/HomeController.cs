@@ -23,7 +23,7 @@ public class HomeController : Controller
         var albuns = _context.Album.AsNoTracking().Include(a => a.IdArtistaNavigation).AsQueryable();
         var musicas = _context.Musica.AsNoTracking().Include(m => m.IdArtistaNavigation)
             .Include(m => m.IdAlbumNavigation).AsQueryable();
-        artistas = artistas.OrderByDescending(a => a.OuvindoAgora).ThenBy(a => a.Nome).ThenBy(a => a.IdArtista);
+        artistas = artistas.OrderBy(a => a.Nome).ThenBy(a => a.IdArtista);
         albuns = albuns.OrderByDescending(a => a.IdAlbum);
         musicas = musicas.OrderByDescending(m => m.IdMusica);
 

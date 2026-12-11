@@ -19,12 +19,6 @@
         <input asp-for="Nome" maxlength="100" required />
         <span asp-validation-for="Nome" class="erro"></span>
     </div>
-    <div class="campo">
-        <label asp-for="OuvindoAgora"></label>
-        <input asp-for="OuvindoAgora" type="number" min="0" max="@int.MaxValue" step="1" aria-describedby="ouvintes-ajuda" />
-        <p class="ajuda" id="ouvintes-ajuda">Deixe em branco se o dado estiver indisponível.</p>
-        <span asp-validation-for="OuvindoAgora" class="erro"></span>
-    </div>
     <div class="campo campo-largo">
         <label asp-for="Populares"></label>
         <textarea asp-for="Populares" rows="4" maxlength="1000"></textarea>

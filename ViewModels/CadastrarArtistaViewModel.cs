@@ -9,10 +9,6 @@ public class CadastrarArtistaViewModel
     [StringLength(100, ErrorMessage = "Use até 100 caracteres no nome.")]
     public string Nome { get; set; } = string.Empty;
 
-    [Display(Name = "Ouvintes registrados")]
-    [Range(0, int.MaxValue, ErrorMessage = "Informe um número inteiro de ouvintes maior ou igual a zero.")]
-    public int? OuvindoAgora { get; set; }
-
     [Display(Name = "Músicas populares")]
     [StringLength(1000, ErrorMessage = "Use até 1.000 caracteres em músicas populares.")]
     public string? Populares { get; set; }
