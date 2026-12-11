@@ -11,6 +11,7 @@
     var autenticado = User.Identity?.IsAuthenticated == true;
     var controllerInicio = autenticado ? "Home" : "Login";
     var acaoInicio = autenticado ? "Index" : "Cadastro";
+    bool administrador = User.IsInRole("Administrador");
 
     var modulos = new[] { ("Usuario", "Usuários", "◉"), ("Artista", "Gerenciar artistas", "♩"), ("Album", "Álbuns", "▣"), ("Musicas", "Músicas e gêneros", "♫") };
 }
@@ -23,17 +24,17 @@
         {
              <a class="nav-link" asp-controller="Perfil" asp-action="Index"><span class="nav-icone" aria-hidden="true">♙</span>Meu Perfil</a>
             
-if (cliente && Existe("Playlist"))
+@if ((cliente || administrador) && Existe("Playlist"))
 {
     <a class="nav-link" asp-controller="Playlist" asp-action="Index">
-        <span class="nav-icone" aria-hidden="true">≡</span>
+        <i class="fa-solid fa-list">♫</i>
         Minhas playlists
     </a>
 }
 else
 {
     <span class="nav-link" aria-disabled="true">
-        <span class="nav-icone" aria-hidden="true">≡</span>
+        <i class="fa-solid fa-list">♫</i>
         Minhas playlists
     </span>
 }

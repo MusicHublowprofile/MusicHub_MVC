@@ -2,6 +2,7 @@
     var administrador = User.IsInRole("Administrador");
     var cliente = User.IsInRole("Cliente");
     var emUsuarios = ViewContext.RouteData.Values["controller"]?.ToString() == "Usuario";
+    
 }
 @if (ViewData["LayoutAutenticacao"] is true)
 {

@@ -1,67 +1,301 @@
 
+@model MusicHub_MVC.Models.Playlist
 @using MusicHub_MVC.Models
+@using MusicHub_MVC.Infraestrutura
+@inject IWebHostEnvironment Ambiente
 
 @{
-    var playlist = ViewBag.Playlist as Playlist;
-    var musicas = ViewBag.MusicasDisponiveis as List<Musica>;
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Minhas playlists / Gerenciar músicas";
+
+    var playlist = Model;
+    var musicas = ViewBag.MusicasDisponiveis as List<Musica> ?? new List<Musica>();
+    string pesquisa = ViewBag.Pesquisa as string ?? "";
 }
 
-<h1>Adicionar músicas</h1>
-
-@if (TempData["Mensagem"] != null)
-{
-    <p>@TempData["Mensagem"]</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/musicas.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/playlist.css" asp-append-version="true" />
 }
 
-<h2>@playlist?.Nome</h2>
+<div class="musicas-page playlists-gerenciar-page">
 
-<form asp-controller="Playlist" asp-action="AdicionarMusica" method="post">
-    @Html.AntiForgeryToken()
+    <a asp-controller="Playlist"
+       asp-action="Detalhes"
+       asp-route-id="@playlist.IdPlaylist"
+       class="playlists-voltar">
+        ← Voltar para @playlist.Nome
+    </a>
 
-    <input type="hidden" name="idPlaylist"
-           value="@playlist?.IdPlaylist" />
-
-    <label>Escolha uma música</label>
-
-    <select name="idMusica" required>
-        <option value="">Selecione</option>
-
-        @if (musicas != null)
-        {
-            @foreach (var musica in musicas)
-            {
-                <option value="@musica.IdMusica">
-                    @musica.Nome
-                </option>
-            }
-        }
-    </select>
-
-    <button type="submit">Adicionar música</button>
-</form>
-
-<h2>Músicas da playlist</h2>
-
-@if (playlist != null)
-{
-    @foreach (var item in playlist.Playlist_Musica)
-    {
+    <div class="titulo-listagem">
         <div>
-            <span>@item.IdMusicaNavigation.Nome</span>
+            <h1>Adicionar músicas</h1>
+            <p>Escolha as músicas que deseja colocar na playlist <strong>@playlist.Nome</strong>.</p>
+        </div>
+    </div>
 
-            <form asp-controller="Playlist" asp-action="RemoverMusica" method="post">
-                @Html.AntiForgeryToken()
+    <section class="secao-musicas">
 
-                <input type="hidden" name="idPlaylist"
-                       value="@playlist.IdPlaylist" />
+        <div class="cabecalho-listagem-musicas">
+            <h2>Músicas disponíveis</h2>
 
-                <input type="hidden" name="idMusica"
-                       value="@item.IdMusica" />
+            <form asp-controller="Playlist"
+                  asp-action="GerenciarMusicas"
+                  asp-route-id="@playlist.IdPlaylist"
+                  method="get"
+                  class="pesquisa-musicas">
 
-                <button type="submit">Remover</button>
+                <input type="text"
+                       name="pesquisa"
+                       value="@pesquisa"
+                       placeholder="Pesquisar música..."
+                       autocomplete="off" />
+
+                <button type="submit">Pesquisar</button>
+
+                @if (!string.IsNullOrWhiteSpace(pesquisa))
+                {
+                    <a asp-controller="Playlist"
+                       asp-action="GerenciarMusicas"
+                       asp-route-id="@playlist.IdPlaylist">
+                        Limpar
+                    </a>
+                }
             </form>
         </div>
-    }
-}
 
-<a asp-controller="Playlist" asp-action="Index">Voltar às playlists</a>
+        <div class="resumo-musicas">
+            <strong>@musicas.Count</strong>
+            <span>música(s) disponível(is)</span>
+        </div>
+
+        @if (musicas.Any())
+        {
+            <div class="grade-musicas">
+
+                @foreach (var musica in musicas)
+                {
+                    var imagemUrl = Url.Content(
+                        FotosCatalogo.CapaMusica(
+                            Ambiente,
+                            musica.CaminhoImagem,
+                            musica.IdAlbumNavigation?.CaminhoImagem
+                        )
+                    );
+
+                    <article class="cartao-musica">
+
+                        <div class="capa-musica">
+                            @if (!string.IsNullOrEmpty(imagemUrl))
+                            {
+                                <img src="@imagemUrl" alt="Capa de @musica.Nome" />
+                            }
+                            else
+                            {
+                                <div class="capa-vazia">♫</div>
+                            }
+                        </div>
+
+                        <div class="informacoes-musica">
+
+                            <h3>@musica.Nome</h3>
+
+                            <p class="nome-artista">
+                                @musica.IdArtistaNavigation.Nome
+                            </p>
+
+                            <div class="detalhes-musica">
+                                <span class="nome-album">
+                                    @(musica.IdAlbumNavigation?.Titulo ?? "Single")
+                                </span>
+
+                                <strong>
+                                    @(musica.Duracao_msc.HasValue
+                                        ? TimeSpan.FromSeconds(musica.Duracao_msc.Value).ToString(@"m\:ss")
+                                        : "--:--")
+                                </strong>
+                            </div>
+
+                            <div class="generos-musica">
+                                @if (musica.Musica_Genero.Any())
+                                {
+                                    @foreach (var relacao in musica.Musica_Genero)
+                                    {
+                                        <span class="genero-etiqueta">
+                                            @relacao.IdGeneroNavigation.Nome
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="sem-genero">Sem gênero</span>
+                                }
+                            </div>
+
+                            <div class="acoes-musica">
+                                <form asp-controller="Playlist"
+                                      asp-action="AdicionarMusica"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="idPlaylist"
+                                           value="@playlist.IdPlaylist" />
+
+                                    <input type="hidden"
+                                           name="idMusica"
+                                           value="@musica.IdMusica" />
+
+                                    <input type="hidden"
+                                           name="pesquisa"
+                                           value="@pesquisa" />
+
+                                    <button type="submit" class="playlist-botao-adicionar">
+                                        + Adicionar
+                                    </button>
+
+                                </form>
+                            </div>
+
+                        </div>
+                    </article>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="vazio-musicas">
+                @if (!string.IsNullOrWhiteSpace(pesquisa))
+                {
+                    <p>Nenhuma música encontrada para essa pesquisa.</p>
+                }
+                else
+                {
+                    <p>Não há músicas disponíveis para adicionar.</p>
+                }
+            </div>
+        }
+
+    </section>
+
+    <section class="secao-musicas playlist-musicas-adicionadas">
+
+        <div class="cabecalho-listagem-musicas">
+            <h2>Músicas desta playlist</h2>
+        </div>
+
+        <div class="resumo-musicas">
+            <strong>@playlist.Playlist_Musica.Count</strong>
+            <span>música(s) adicionada(s)</span>
+        </div>
+
+        @if (playlist.Playlist_Musica.Any())
+        {
+            <div class="grade-musicas">
+
+                @foreach (var item in playlist.Playlist_Musica)
+                {
+                    var musica = item.IdMusicaNavigation;
+
+                    var imagemUrl = Url.Content(
+                        FotosCatalogo.CapaMusica(
+                            Ambiente,
+                            musica.CaminhoImagem,
+                            musica.IdAlbumNavigation?.CaminhoImagem
+                        )
+                    );
+
+                    <article class="cartao-musica">
+
+                        <div class="capa-musica">
+                            @if (!string.IsNullOrEmpty(imagemUrl))
+                            {
+                                <img src="@imagemUrl" alt="Capa de @musica.Nome" />
+                            }
+                            else
+                            {
+                                <div class="capa-vazia">♫</div>
+                            }
+                        </div>
+
+                        <div class="informacoes-musica">
+
+                            <h3>@musica.Nome</h3>
+
+                            <p class="nome-artista">
+                                @musica.IdArtistaNavigation.Nome
+                            </p>
+
+                            <div class="detalhes-musica">
+                                <span class="nome-album">
+                                    @(musica.IdAlbumNavigation?.Titulo ?? "Single")
+                                </span>
+
+                                <strong>
+                                    @(musica.Duracao_msc.HasValue
+                                        ? TimeSpan.FromSeconds(musica.Duracao_msc.Value).ToString(@"m\:ss")
+                                        : "--:--")
+                                </strong>
+                            </div>
+
+                            <div class="generos-musica">
+                                @if (musica.Musica_Genero.Any())
+                                {
+                                    @foreach (var relacao in musica.Musica_Genero)
+                                    {
+                                        <span class="genero-etiqueta">
+                                            @relacao.IdGeneroNavigation.Nome
+                                        </span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="sem-genero">Sem gênero</span>
+                                }
+                            </div>
+
+                            <div class="acoes-musica">
+                                <form asp-controller="Playlist"
+                                      asp-action="RemoverMusica"
+                                      method="post"
+                                      onsubmit="return confirm('Deseja realmente excluir esta música da playlist?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="idPlaylist"
+                                           value="@playlist.IdPlaylist" />
+
+                                    <input type="hidden"
+                                           name="idMusica"
+                                           value="@musica.IdMusica" />
+
+                                    <input type="hidden"
+                                           name="pesquisa"
+                                           value="@pesquisa" />
+
+                                    <button type="submit" class="playlist-botao-remover">
+                                        Excluir da playlist
+                                    </button>
+
+                                </form>
+                            </div>
+
+                        </div>
+                    </article>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="vazio-musicas">
+                <p>Esta playlist ainda não possui músicas.</p>
+            </div>
+        }
+
+    </section>
+
+</div>

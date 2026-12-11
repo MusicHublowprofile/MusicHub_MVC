@@ -91,6 +91,8 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdCliente).HasName("PK__Cliente__D59466424B9C5C16");
 
+            entity.Ignore(e => e.Playlist);
+
             entity.Property(e => e.IdCliente).ValueGeneratedNever();
             entity.Property(e => e.Celular)
                 .HasMaxLength(20)

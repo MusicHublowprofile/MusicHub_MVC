@@ -1,22 +1,60 @@
 
 @model MusicHub_MVC.Models.Playlist
 
-<h1>Criar playlist</h1>
-
-<form asp-action="Criar" method="post">
-    @Html.AntiForgeryToken()
-
-    <label asp-for="Nome">Nome da playlist</label>
-    <input asp-for="Nome" />
-    <span asp-validation-for="Nome"></span>
-
-    <label asp-for="CaminhoImagem">Imagem da playlist (caminho)</label>
-    <input asp-for="CaminhoImagem" />
-
-    <button type="submit">Criar playlist</button>
-    <a asp-action="Index">Cancelar</a>
-</form>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Minhas playlists / Criar playlist";
 }
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlist.css" asp-append-version="true" />
+}
+
+<div class="playlists-pagina">
+
+    <section class="playlists-cabecalho">
+        <div>
+            <span class="playlists-rotulo">SUA BIBLIOTECA</span>
+            <h1>Criar playlist</h1>
+            <p>Crie uma playlist para organizar suas músicas favoritas.</p>
+        </div>
+    </section>
+
+    <section class="playlists-formulario">
+        <form asp-controller="Playlist"
+              asp-action="Criar"
+              method="post"
+              enctype="multipart/form-data">
+
+            @Html.AntiForgeryToken()
+
+            <div class="playlists-campo">
+                <label asp-for="Nome">Nome da playlist</label>
+                <input asp-for="Nome" placeholder="Digite o nome da playlist" />
+                <span asp-validation-for="Nome"></span>
+            </div>
+
+            <div class="playlists-campo">
+                <label for="imagemArquivo">Imagem da playlist</label>
+                <input type="file"
+                       id="imagemArquivo"
+                       name="imagemArquivo"
+                       accept="image/*" />
+            </div>
+
+            <div class="playlists-acoes-formulario">
+                <button type="submit" class="playlists-botao-principal">
+                    Criar playlist
+                </button>
+
+                <a asp-controller="Playlist"
+                   asp-action="Index"
+                   class="playlists-acao">
+                    Cancelar
+                </a>
+            </div>
+
+        </form>
+    </section>
+
+</div>

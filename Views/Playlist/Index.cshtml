@@ -2,24 +2,21 @@
 @model IEnumerable<MusicHub_MVC.Models.Playlist>
 
 @{
-    ViewData["Title"] = User.IsInRole("Administrador")
-        ? "Gerenciar playlists"
-        : "Minhas playlists";
-
-    bool admin = User.IsInRole("Administrador");
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Minhas playlists";
 }
 
-<link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlist.css" asp-append-version="true" />
+}
 
-<main class="app playlists-pagina">
+<div class="playlists-pagina">
 
     <section class="playlists-cabecalho">
         <div>
             <span class="playlists-rotulo">SUA BIBLIOTECA</span>
 
-            <h1>
-                @(admin ? "Gerenciar playlists" : "Minhas playlists")
-            </h1>
+            <h1>Minhas playlists</h1>
 
             <p>
                 Organize suas músicas e encontre suas playlists favoritas.
@@ -100,13 +97,6 @@
                                 Editar
                             </a>
 
-                            <a asp-controller="Playlist"
-                               asp-action="GerenciarMusicas"
-                               asp-route-id="@playlist.IdPlaylist"
-                               class="playlists-acao">
-                                Músicas
-                            </a>
-
                             <form asp-controller="Playlist"
                                   asp-action="Excluir"
                                   method="post"
@@ -155,4 +145,4 @@
         </section>
     }
 
-</main>
+</div>

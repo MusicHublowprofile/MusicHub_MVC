@@ -1,23 +1,129 @@
 
 @model MusicHub_MVC.Models.Playlist
 
-<h1>@Model.Nome</h1>
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Minhas playlists / " + Model.Nome;
+}
 
-<p>@Model.QuantidadeMusicas músicas</p>
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlist.css" asp-append-version="true" />
+}
 
-<a asp-controller="Playlist"
-   asp-action="GerenciarMusicas"
-   asp-route-id="@Model.IdPlaylist">
-    Gerenciar músicas
-</a>
+<div class="playlists-pagina">
 
-<ul>
-    @foreach (var item in Model.Playlist_Musica)
-    {
-        <li>
-            @item.IdMusicaNavigation.Nome
-        </li>
-    }
-</ul>
+    <a asp-controller="Playlist"
+       asp-action="Index"
+       class="playlists-voltar">
+        ← Voltar para minhas playlists
+    </a>
 
-<a asp-controller="Playlist" asp-action="Index">Voltar</a>
+    <section class="playlist-detalhes-cabecalho">
+
+        <div class="playlist-detalhes-capa">
+            @if (!string.IsNullOrEmpty(Model.CaminhoImagem))
+            {
+                <img src="@Model.CaminhoImagem" alt="Capa da playlist" />
+            }
+            else
+            {
+                <div class="playlist-detalhes-capa-vazia">♫</div>
+            }
+        </div>
+
+        <div class="playlist-detalhes-informacoes">
+            <span class="playlists-rotulo">SUA PLAYLIST</span>
+            <h1>@Model.Nome</h1>
+            <p>@Model.QuantidadeMusicas música(s)</p>
+
+            <div class="playlist-detalhes-acoes">
+                <a asp-controller="Playlist"
+                   asp-action="GerenciarMusicas"
+                   asp-route-id="@Model.IdPlaylist"
+                   class="playlists-botao-principal">
+                    + Adicionar músicas
+                </a>
+
+                <a asp-controller="Playlist"
+                   asp-action="Editar"
+                   asp-route-id="@Model.IdPlaylist"
+                   class="playlists-acao">
+                    Editar playlist
+                </a>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="playlist-detalhes-musicas">
+
+        <div class="playlist-detalhes-titulo">
+            <div>
+                <h2>Músicas da playlist</h2>
+                <p>Gerencie as músicas que fazem parte desta playlist.</p>
+            </div>
+
+            <span>@Model.Playlist_Musica.Count</span>
+        </div>
+
+        @if (Model.Playlist_Musica.Any())
+        {
+            <div class="playlist-lista-detalhes">
+
+                @foreach (var item in Model.Playlist_Musica)
+                {
+                    <div class="playlist-musica-detalhe">
+
+                        <div class="playlist-musica-icone">
+                            ♫
+                        </div>
+
+                        <div class="playlist-musica-nome">
+                            <h3>@item.IdMusicaNavigation.Nome</h3>
+                        </div>
+
+                        <form asp-controller="Playlist"
+                              asp-action="RemoverMusica"
+                              method="post"
+                              onsubmit="return confirm('Deseja excluir esta música da playlist?');">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="idPlaylist"
+                                   value="@Model.IdPlaylist" />
+
+                            <input type="hidden"
+                                   name="idMusica"
+                                   value="@item.IdMusica" />
+
+                            <button type="submit" class="playlist-botao-excluir-detalhe">
+                                Excluir da playlist
+                            </button>
+
+                        </form>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="playlist-detalhes-vazia">
+                <div>♫</div>
+                <h3>Esta playlist está vazia</h3>
+                <p>Adicione músicas para começar a montar sua playlist.</p>
+
+                <a asp-controller="Playlist"
+                   asp-action="GerenciarMusicas"
+                   asp-route-id="@Model.IdPlaylist"
+                   class="playlists-botao-principal">
+                    Adicionar músicas
+                </a>
+            </div>
+        }
+
+    </section>
+
+</div>
