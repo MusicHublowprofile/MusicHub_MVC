@@ -78,6 +78,23 @@
     text-underline-offset: 3px;
 }
 
+.home-musical .cabecalho-catalogo .link-explorar-artistas {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--texto);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.home-musical .cabecalho-catalogo .link-explorar-artistas:hover {
+    text-decoration: underline;
+}
+
 .app .home-musical .resultado-busca {
     margin: clamp(18px, 3cqw, 40px) 0 0;
     text-align: left;
