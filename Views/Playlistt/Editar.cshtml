@@ -14,7 +14,7 @@
         <div>
             <span class="playlists-rotulo">SUA BIBLIOTECA</span>
             <h1>Editar playlist</h1>
-            <p>Altere as informações da sua playlist.</p>
+            <p>Atualize as informações da sua playlist.</p>
         </div>
     </section>
 
@@ -22,15 +22,17 @@
         <form asp-controller="Playlistt" asp-action="Editar" asp-route-id="@Model.IdPlaylist" method="post">
             <input type="hidden" asp-for="IdPlaylist" />
 
+            <div asp-validation-summary="ModelOnly"></div>
+
             <div class="campo">
                 <label asp-for="Nome">Nome da playlist</label>
-                <input asp-for="Nome" class="form-control" />
+                <input asp-for="Nome" />
                 <span asp-validation-for="Nome"></span>
             </div>
 
             <div class="campo">
                 <label asp-for="CaminhoImagem">Caminho da imagem</label>
-                <input asp-for="CaminhoImagem" class="form-control" />
+                <input asp-for="CaminhoImagem" />
                 <span asp-validation-for="CaminhoImagem"></span>
             </div>
 
