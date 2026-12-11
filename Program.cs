@@ -5,11 +5,13 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MusicHub_MVC.Data;
+using MusicHub_MVC.Infraestrutura;
 using MusicHub_MVC.Models;
 using DotNetEnv;
 
 Env.Load();
-var builder = WebApplication.CreateBuilder(args);
+bool recalcularTotais = args.Length == 1 && args[0] == "--recalcular-totais";
+var builder = WebApplication.CreateBuilder(recalcularTotais ? Array.Empty<string>() : args);
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -87,6 +89,16 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+if (recalcularTotais)
+{
+    await using var escopo = app.Services.CreateAsyncScope();
+    var banco = escopo.ServiceProvider.GetRequiredService<AppDbContext>();
+    await TotaisCatalogo.RecalcularTudoAsync(banco);
+    Console.WriteLine("Totais de álbuns e playlists atualizados.");
+    return;
+}
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

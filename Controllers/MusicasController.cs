@@ -415,18 +415,8 @@ namespace MusicHub_MVC.Controllers
 
             await _context.SaveChangesAsync();
 
-            foreach (int id in new[] { albumAnterior, albumDestino }.OfType<int>().Distinct().Order())
-            {
-                var duracoes = await _context.Musica.Where(m => m.IdAlbum == id)
-                    .Select(m => m.Duracao_msc ?? 0)
-                    .ToListAsync();
-
-                int quantidade = duracoes.Count;
-                int duracao = duracoes.Sum();
-                await _context.Album.Where(a => a.IdAlbum == id)
-                    .ExecuteUpdateAsync(c => c.SetProperty(a => a.QuantidadeMusicas, quantidade)
-                        .SetProperty(a => a.Duracao_album, duracao));
-            }
+            var albuns = new[] { albumAnterior, albumDestino }.OfType<int>().Distinct().Order();
+            await TotaisCatalogo.RecalcularAlbunsAsync(_context, albuns);
 
             await transacao.CommitAsync();
         }
