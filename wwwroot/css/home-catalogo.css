@@ -155,11 +155,6 @@
     font-size: .8rem;
 }
 
-.home-musical .card-musica-figma .form-curtida {
-    margin-top: auto;
-    padding-top: 8px;
-    align-self: flex-end;
-}
 
 .home-musical [data-status-curtida]:empty {
     margin: 0;

@@ -1,0 +1,70 @@
+@model MusicHub_MVC.ViewModels.CatalogoPlaylistViewModel
+@using MusicHub_MVC.ViewModels
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Adicionar músicas";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+}
+<div class="playlists playlist-catalogo">
+    <header class="cabecalho-pagina">
+        <div><h1>Adicionar músicas</h1><p class="texto-suave">@Model.Nome</p></div>
+        <a class="botao" asp-action="Detalhes" asp-route-id="@Model.IdPlaylist">Voltar à playlist</a>
+    </header>
+    <partial name="_Mensagens" />
+    <form asp-action="AdicionarMusicas" asp-route-id="@Model.IdPlaylist" method="get" role="search" class="playlist-filtros">
+        <label class="playlist-campo"><span>Buscar músicas</span><input type="search" name="busca" value="@Model.Busca" placeholder="Música, artista ou álbum" /></label>
+        <button class="botao" type="submit">Buscar</button>
+        @if (!string.IsNullOrEmpty(Model.Busca))
+        {
+            <a asp-action="AdicionarMusicas" asp-route-id="@Model.IdPlaylist" class="botao">Limpar</a>
+        }
+    </form>
+    @if (Model.Musicas.Count == 0)
+    {
+        <div class="painel playlist-vazio"><h2>Nenhuma música encontrada</h2><p class="texto-suave">Tente buscar por outro termo ou volte à página anterior.</p></div>
+    }
+    else
+    {
+        <ul class="playlist-lista">
+            @foreach (var musica in Model.Musicas)
+            {
+                <li class="playlist-linha">
+                    <partial name="_Faixa" model="musica" />
+                    <span class="playlist-duracao texto-suave">@(musica.Duracao_msc is >= 0 ? DetalhesCatalogo.FormatarDuracao(musica.Duracao_msc.Value) : "—")</span>
+                    <div class="playlist-acoes-faixa">
+                        @if (Model.Adicionadas.Contains(musica.IdMusica))
+                        {
+                            <span class="texto-suave">Adicionada</span>
+                        }
+                        else
+                        {
+                            <form asp-action="Adicionar" method="post" data-adicao-catalogo>
+                                <input type="hidden" name="idPlaylist" value="@Model.IdPlaylist" />
+                                <input type="hidden" name="idMusica" value="@musica.IdMusica" />
+                                <input type="hidden" name="busca" value="@Model.Busca" />
+                                <input type="hidden" name="pagina" value="@Model.Pagina" />
+                                <button class="botao botao-menor botao-primario" type="submit" aria-label="Adicionar @musica.Nome">Adicionar</button>
+                            </form>
+                        }
+                        <partial name="_MenuAcoesMusica" model="@(new MenuAcoesMusicaViewModel(musica.IdMusica, musica.Nome, musica.IdAlbum, Model.Curtidas.Contains(musica.IdMusica)))" />
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    @if (Model.Pagina > 1 || Model.TemProxima)
+    {
+        <nav class="acoes playlist-paginacao" aria-label="Páginas do catálogo">
+            @if (Model.Pagina > 1)
+            {
+                <a asp-action="AdicionarMusicas" asp-route-id="@Model.IdPlaylist" asp-route-busca="@Model.Busca" asp-route-pagina="@(Model.Pagina - 1)" class="botao">Anterior</a>
+            }
+            @if (Model.TemProxima)
+            {
+                <a asp-action="AdicionarMusicas" asp-route-id="@Model.IdPlaylist" asp-route-busca="@Model.Busca" asp-route-pagina="@(Model.Pagina + 1)" class="botao">Próxima</a>
+            }
+        </nav>
+    }
+</div>

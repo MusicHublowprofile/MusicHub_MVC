@@ -31,16 +31,15 @@ internal static class TotaisCatalogo
 
         var playlists = await banco.Playlist.OrderBy(p => p.IdPlaylist).Select(p => p.IdPlaylist).ToListAsync();
         foreach (int id in playlists)
-        {
-            var musicas = await banco.Playlist_Musica.Where(v => v.IdPlaylist == id)
-                .Select(v => v.IdMusica)
-                .ToListAsync();
-
-            int quantidade = musicas.Count;
-            await banco.Playlist.Where(p => p.IdPlaylist == id)
-                .ExecuteUpdateAsync(c => c.SetProperty(p => p.QuantidadeMusicas, quantidade));
-        }
+            await RecalcularPlaylistAsync(banco, id);
 
         await transacao.CommitAsync();
+    }
+
+    public static async Task RecalcularPlaylistAsync(AppDbContext banco, int id)
+    {
+        int quantidade = await banco.Playlist_Musica.CountAsync(v => v.IdPlaylist == id);
+        await banco.Playlist.Where(p => p.IdPlaylist == id)
+            .ExecuteUpdateAsync(c => c.SetProperty(p => p.QuantidadeMusicas, quantidade));
     }
 }

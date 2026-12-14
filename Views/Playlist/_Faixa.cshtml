@@ -1,0 +1,14 @@
+@model MusicHub_MVC.Models.Musica
+@using MusicHub_MVC.Infraestrutura
+@inject IWebHostEnvironment Ambiente
+@{
+    var capa = FotosCatalogo.CapaMusica(Ambiente, Model.CaminhoImagem, Model.IdAlbumNavigation?.CaminhoImagem);
+    var retorno = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+}
+<a class="playlist-faixa-link" asp-controller="Home" asp-action="Musica" asp-route-id="@Model.IdMusica" asp-route-retorno="@retorno">
+    <partial name="_Capa" model="@capa" />
+    <span>
+        <strong>@Model.Nome</strong>
+        <small class="texto-suave">@Model.IdArtistaNavigation.Nome@if (Model.IdAlbumNavigation != null) {<text> · @Model.IdAlbumNavigation.Titulo</text>}</small>
+    </span>
+</a>

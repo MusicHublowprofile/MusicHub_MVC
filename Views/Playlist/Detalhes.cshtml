@@ -1,0 +1,59 @@
+@model MusicHub_MVC.ViewModels.DetalhesPlaylistViewModel
+@using MusicHub_MVC.Infraestrutura
+@using MusicHub_MVC.ViewModels
+@inject IWebHostEnvironment Ambiente
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = Model.Nome;
+    var capa = FotosCatalogo.Disponivel(Ambiente, Model.Capa);
+    var resumo = Model.Resumo;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/usuarios.js" asp-append-version="true" defer></script>
+}
+<div class="playlists" data-playlist-detalhes>
+    <a class="botao" asp-action="Index">Voltar</a>
+    <partial name="_Mensagens" />
+    <header class="painel playlist-destaque">
+        <partial name="_Capa" model="@capa" />
+        <div>
+            <p class="texto-suave">Playlist de @Model.Proprietario</p>
+            <h1>@Model.Nome</h1>
+            <p class="texto-suave playlist-total">
+                <span data-total-playlist>@resumo.Quantidade @(resumo.Quantidade == 1 ? "música" : "músicas")</span>
+                <span data-duracao-playlist hidden="@(resumo.Quantidade == 0)"> · @resumo.Duracao</span>
+            </p>
+            <div class="acoes">
+                <a class="botao botao-primario" asp-action="AdicionarMusicas" asp-route-id="@Model.IdPlaylist" data-adicionar-no-topo
+                   hidden="@(resumo.Quantidade == 0)">Adicionar músicas</a>
+                <a class="botao" asp-action="Editar" asp-route-id="@Model.IdPlaylist">Editar playlist</a>
+                <form asp-action="Excluir" asp-route-id="@Model.IdPlaylist" method="post" data-confirm="Excluir esta playlist? As músicas continuarão no catálogo.">
+                    <button type="submit" class="botao botao-perigo">Excluir playlist</button>
+                </form>
+            </div>
+        </div>
+    </header>
+    <section class="painel playlist-vazio" data-playlist-vazia hidden="@(resumo.Quantidade > 0)">
+        <h2>Sua playlist está vazia</h2>
+        <p class="texto-suave">Encontre músicas no catálogo e adicione as que quiser guardar.</p>
+        <a class="botao botao-primario" asp-action="AdicionarMusicas" asp-route-id="@Model.IdPlaylist">Adicionar músicas</a>
+    </section>
+    <section class="playlist-faixas" aria-labelledby="playlist-faixas-titulo" data-playlist-faixas hidden="@(resumo.Quantidade == 0)">
+        <h2 id="playlist-faixas-titulo">Músicas</h2>
+        <ul class="playlist-lista">
+            @foreach (var musica in Model.Musicas)
+            {
+                <li class="playlist-linha" data-faixa-playlist="@musica.IdMusica">
+                    <partial name="_Faixa" model="musica" />
+                    <span class="playlist-duracao texto-suave">@(musica.Duracao_msc is >= 0 ? DetalhesCatalogo.FormatarDuracao(musica.Duracao_msc.Value) : "—")</span>
+                    <div class="playlist-acoes-faixa">
+                        <partial name="_MenuAcoesMusica" model="@(new MenuAcoesMusicaViewModel(musica.IdMusica, musica.Nome, musica.IdAlbum, Model.Curtidas.Contains(musica.IdMusica), Model.IdPlaylist))" />
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+</div>

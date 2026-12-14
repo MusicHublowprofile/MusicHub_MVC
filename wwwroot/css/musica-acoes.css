@@ -1,0 +1,81 @@
+.musica-card-rodape { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+.musica-card-rodape p { min-width: 0; }
+.musica-acoes { flex: none; }
+.musica-acoes-botao {
+    display: grid;
+    place-items: center;
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--secundario);
+    cursor: pointer;
+    font: 600 1.35rem/1 Poppins, sans-serif;
+}
+.musica-acoes-botao:is(:hover, [aria-expanded="true"]) { color: var(--texto); background: var(--hover); }
+.musica-acoes-menu {
+    position: fixed;
+    inset: auto;
+    top: var(--menu-topo, 8px);
+    left: var(--menu-esquerda, 8px);
+    width: min(270px, calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+    margin: 0;
+    padding: 5px;
+    border: 1px solid var(--contorno);
+    border-radius: 9px;
+    background: var(--cinza-grafite);
+    color: var(--texto);
+    box-shadow: 0 5px 14px #0005;
+    font-size: .83rem;
+}
+.musica-acoes-menu[popover]:not(:popover-open) { display: none; }
+.musica-acao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.musica-acao:hover { background: var(--hover); }
+.musica-acao:focus-visible { outline-offset: -2px; }
+.musica-acao > [aria-hidden] { flex: 0 0 1.15rem; text-align: center; color: var(--destaque-claro); }
+.musica-escolha { padding: 6px 9px; border-block: 1px solid var(--linha); }
+.musica-escolha form { display: grid; gap: 6px; }
+.musica-escolha select {
+    width: 100%;
+    min-height: 38px;
+    padding: 4px;
+    border: 1px solid var(--contorno);
+    border-radius: 6px;
+    background: var(--cinza-escuro);
+    color: var(--texto);
+    font: inherit;
+}
+.musica-escolha p:not(:empty) { margin: 5px 0; color: var(--secundario); }
+.musica-acoes-menu [hidden] { display: none; }
+.musica-feedback:not(:empty) {
+    position: fixed;
+    z-index: 10;
+    right: 16px;
+    bottom: 16px;
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 9px 12px;
+    border: 1px solid var(--linha);
+    border-radius: 8px;
+    background: var(--cinza-grafite);
+    color: var(--texto);
+    font-size: .85rem;
+}

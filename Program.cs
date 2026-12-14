@@ -16,6 +16,7 @@ var builder = WebApplication.CreateBuilder(recalcularTotais ? Array.Empty<string
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ConexaoPadrao")));
+builder.Services.AddScoped<AcessoCurtidas>();
 
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 

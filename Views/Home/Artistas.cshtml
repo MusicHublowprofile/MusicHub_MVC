@@ -11,13 +11,6 @@
         <link rel="stylesheet" href="~/css/explorar-artistas.css" asp-append-version="true" />
     }
 }
-@section Scripts {
-    @if (User.IsInRole("Cliente"))
-    {
-        <script src="~/js/curtidas.js" asp-append-version="true" defer></script>
-    }
-}
-
 @if (Model.ArtistaSelecionado is null)
 {
     <div class="explorar-artistas">

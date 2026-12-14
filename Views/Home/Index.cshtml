@@ -15,13 +15,6 @@
     <link rel="stylesheet" href="~/css/home-catalogo.css" asp-append-version="true" />
 }
 
-@section Scripts {
-    @if (User.IsInRole("Cliente"))
-    {
-        <script src="~/js/curtidas.js" asp-append-version="true" defer></script>
-    }
-}
-
 <div class="home-musical">
     @if (pesquisando)
     {

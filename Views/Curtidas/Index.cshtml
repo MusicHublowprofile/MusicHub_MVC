@@ -1,68 +1,57 @@
-@model IReadOnlyList<MusicHub_MVC.ViewModels.CurtidaViewModel>
+@model MusicHub_MVC.ViewModels.PlaylistCurtidasViewModel
 @using MusicHub_MVC.Infraestrutura
 @using MusicHub_MVC.ViewModels
 @inject IWebHostEnvironment Ambiente
 @{
     Layout = "_LayoutMusicHub";
     ViewData["Title"] = "Músicas curtidas";
-    ViewData["ClasseBody"] = "tela-figma tela-curtidas";
 }
 @section Styles {
-    <link rel="stylesheet" href="~/css/musicas-curtidas.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
 }
-@section Scripts {
-    <script src="~/js/curtidas.js" asp-append-version="true" defer></script>
-}
-
-<header class="album-curtidas">
-    <div class="capa-curtidas" aria-hidden="true">♥</div>
-    <div>
-        <h1>Músicas curtidas</h1>
-        <p data-total-curtidas>@Model.Count @(Model.Count == 1 ? "música" : "músicas")</p>
-    </div>
-</header>
-<section class="secao secao-curtidas" aria-labelledby="titulo-faixas" data-curtidas>
-    <h2 id="titulo-faixas" class="so-leitor">Faixas curtidas</h2>
-    <div data-lista-curtidas hidden="@(Model.Count == 0)">
-        <table class="tabela">
-            <caption class="so-leitor">Músicas curtidas</caption>
-            <thead>
-                <tr><th scope="col">Título</th><th scope="col">Duração</th><th scope="col">Ações</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var musica in Model)
+<div class="playlists" data-playlist-curtidas>
+    <a class="botao" asp-controller="Playlist" asp-action="Index">Voltar</a>
+    <header class="painel playlist-destaque">
+        <span class="playlist-capa playlist-capa-curtidas" aria-hidden="true">♥</span>
+        <div>
+            <p class="texto-suave">Playlist de @User.Identity?.Name</p>
+            <h1>Músicas curtidas</h1>
+            <p class="texto-suave playlist-total">
+                <span data-total-curtidas>@Model.Resumo.Quantidade @(Model.Resumo.Quantidade == 1 ? "música" : "músicas")</span>
+                <span aria-hidden="true"> · </span><span data-duracao-curtidas>@Model.Resumo.Duracao</span>
+            </p>
+        </div>
+    </header>
+    <section class="playlist-faixas" aria-labelledby="titulo-curtidas">
+        <h2 id="titulo-curtidas" class="so-leitor">Faixas curtidas</h2>
+        <div data-lista-curtidas hidden="@(Model.Musicas.Count == 0)">
+            <label class="playlist-campo playlist-busca-curtidas">
+                <span>Buscar nas curtidas</span>
+                <input type="search" data-busca-curtidas placeholder="Música, artista ou álbum" />
+            </label>
+            <ul class="playlist-lista">
+                @foreach (var musica in Model.Musicas)
                 {
-                    var foto = Url.Content(FotosCatalogo.CapaMusica(Ambiente, musica.CaminhoImagem, musica.CaminhoImagemAlbum));
-                    var duracao = musica.DuracaoEmSegundos;
-                    <tr data-faixa-curtida>
-                        <td>
-                            <div class="celula-imagem">
-                                @if (foto is not null)
-                                {
-                                    <img class="miniatura" src="@foto" alt="" loading="lazy" />
-                                }
-                                else
-                                {
-                                    <span class="miniatura miniatura-vazia" aria-hidden="true">♫</span>
-                                }
-                                <div>
-                                    <strong><a asp-controller="Home" asp-action="Musica" asp-route-id="@musica.IdMusica"
-                                               asp-route-retorno="@Url.Action("Index", "Curtidas")">@musica.Nome</a></strong>
-                                    <small>@musica.Artista@if (!string.IsNullOrWhiteSpace(musica.Album)) {<text> · @musica.Album</text>}</small>
-                                </div>
-                            </div>
-                        </td>
-                        <td>@(duracao is >= 0 ? $"{duracao.Value / 60}:{duracao.Value % 60:00}" : "—")</td>
-                        <td><partial name="_BotaoCurtida" model="@(new BotaoCurtidaViewModel(musica.IdMusica, musica.Nome, true))" /></td>
-                    </tr>
+                    var capa = FotosCatalogo.CapaMusica(Ambiente, musica.CaminhoImagem, musica.CaminhoImagemAlbum);
+                    <li class="playlist-linha" data-faixa-curtida="@musica.IdMusica">
+                        <a class="playlist-faixa-link" asp-controller="Home" asp-action="Musica" asp-route-id="@musica.IdMusica"
+                           asp-route-retorno="@Url.Action("Index", "Curtidas")">
+                            <partial name="~/Views/Playlist/_Capa.cshtml" model="@capa" />
+                            <span><strong>@musica.Nome</strong>
+                            <small class="texto-suave">@musica.Artista@if (musica.Album != null) {<text> · @musica.Album</text>}</small></span>
+                        </a>
+                        <span class="playlist-duracao texto-suave">@(musica.DuracaoEmSegundos is >= 0 ? DetalhesCatalogo.FormatarDuracao(musica.DuracaoEmSegundos.Value) : "—")</span>
+                        <div class="playlist-acoes-faixa">
+                            <partial name="_MenuAcoesMusica" model="@(new MenuAcoesMusicaViewModel(musica.IdMusica, musica.Nome, musica.IdAlbum, true))" />
+                        </div>
+                    </li>
                 }
-            </tbody>
-        </table>
-    </div>
-    <div class="painel vazio-curtidas" data-sem-curtidas hidden="@(Model.Count != 0)">
-        <h2>Você ainda não tem músicas curtidas</h2>
-        <p>Use o coração nas músicas que quiser guardar aqui.</p>
-        <a class="botao botao-primario" asp-controller="Home" asp-action="Index">Explorar catálogo</a>
-    </div>
-    <p class="status" role="status" data-status-curtida></p>
-</section>
+            </ul>
+            <p class="vazio" data-resultado-curtidas hidden>Nenhuma música encontrada nas curtidas.</p>
+        </div>
+        <div class="painel playlist-vazio" data-sem-curtidas hidden="@(Model.Musicas.Count != 0)">
+            <p>Suas músicas favoritas aparecerão aqui.</p>
+            <a class="botao botao-primario" asp-controller="Home" asp-action="Index">Explorar catálogo</a>
+        </div>
+    </section>
+</div>

@@ -1,0 +1,19 @@
+@model MusicHub_MVC.ViewModels.CadastrarPlaylistViewModel
+<div asp-validation-summary="ModelOnly" class="erro"></div>
+<div class="playlist-campo">
+    <label asp-for="Nome"></label>
+    <input asp-for="Nome" maxlength="50" />
+    <span asp-validation-for="Nome" class="erro"></span>
+</div>
+<div class="playlist-upload">
+    <div class="playlist-previa">
+        <span data-photo-placeholder aria-hidden="true" hidden="@(Model.CapaAtual != null)">♫</span>
+        <img data-photo-preview src="@Url.Content(Model.CapaAtual)" alt="Prévia da capa" hidden="@(Model.CapaAtual == null)" />
+    </div>
+    <div class="playlist-campo">
+        <label asp-for="Foto"></label>
+        <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp" data-photo-input aria-describedby="ajuda-capa" />
+        <small id="ajuda-capa" class="texto-suave">Opcional. JPG, PNG ou WebP de até 5 MB.</small>
+        <span asp-validation-for="Foto" class="erro"></span>
+    </div>
+</div>

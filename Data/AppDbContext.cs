@@ -106,16 +106,17 @@ public partial class AppDbContext : DbContext
         {
             entity.HasKey(e => e.IdFavorito).HasName("PK__Favorito__39DCEE50028B92F1");
 
-            entity.HasIndex(e => new { e.IdCliente, e.IdMusica }, "UQ_Favorito").IsUnique();
+            entity.HasIndex(e => new { e.IdUsuario, e.IdMusica }, "UQ_Favorito").IsUnique();
+            entity.Property(e => e.IdUsuario).HasColumnName("IdCliente");
 
             entity.Property(e => e.DataFavorito)
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
 
-            entity.HasOne(d => d.IdClienteNavigation).WithMany(p => p.Favorito)
-                .HasForeignKey(d => d.IdCliente)
+            entity.HasOne(d => d.IdUsuarioNavigation).WithMany(p => p.Favorito)
+                .HasForeignKey(d => d.IdUsuario)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Favorito_Cliente");
+                .HasConstraintName("FK_Favorito_Usuario");
 
             entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.Favorito)
                 .HasForeignKey(d => d.IdMusica)
@@ -199,8 +200,6 @@ public partial class AppDbContext : DbContext
         modelBuilder.Entity<Playlist_Musica>(entity =>
         {
             entity.HasKey(e => e.IdPlaylist_Musica).HasName("PK__Playlist__9E52817779320F30");
-
-            entity.ToTable(tb => tb.HasTrigger("trg_PlaylistMusica_Quantidade"));
 
             entity.HasIndex(e => new { e.IdPlaylist, e.IdMusica }, "UQ_PlaylistMusica").IsUnique();
 

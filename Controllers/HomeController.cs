@@ -113,13 +113,12 @@ public class HomeController : Controller
 
     private async Task<HashSet<int>> CarregarCurtidas(IReadOnlyCollection<Musica> musicas, CancellationToken cancellationToken)
     {
-        if (musicas.Count == 0 || !User.IsInRole("Cliente")
-            || !int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int idCliente))
+        if (musicas.Count == 0 || !int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out int idUsuario))
             return [];
 
         var ids = musicas.Select(m => m.IdMusica).ToArray();
         var curtidas = await _context.Favorito.AsNoTracking()
-            .Where(f => f.IdCliente == idCliente && ids.Contains(f.IdMusica))
+            .Where(f => f.IdUsuario == idUsuario && ids.Contains(f.IdMusica))
             .Select(f => f.IdMusica)
             .ToListAsync(cancellationToken);
         return curtidas.ToHashSet();

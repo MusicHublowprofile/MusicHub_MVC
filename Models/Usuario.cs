@@ -33,4 +33,5 @@ public partial class Usuario
     public virtual Cliente? Cliente { get; set; }
 
     public virtual ICollection<Playlist> Playlist { get; set; } = new List<Playlist>();
+    public virtual ICollection<Favorito> Favorito { get; set; } = new List<Favorito>();
 }

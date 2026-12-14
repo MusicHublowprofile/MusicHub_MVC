@@ -1,0 +1,21 @@
+@model MusicHub_MVC.ViewModels.EditarPlaylistViewModel
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Editar playlist";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/usuarios.js" asp-append-version="true" defer></script>
+}
+<div class="playlists">
+    <header class="cabecalho-pagina"><h1>Editar playlist</h1></header>
+    <form asp-action="Editar" asp-route-id="@Model.IdPlaylist" method="post" enctype="multipart/form-data" class="painel playlist-formulario">
+        <partial name="_Campos" model="Model" />
+        <div class="acoes">
+            <button type="submit" class="botao botao-primario">Salvar alterações</button>
+            <a asp-action="Detalhes" asp-route-id="@Model.IdPlaylist" class="botao">Cancelar</a>
+        </div>
+    </form>
+</div>
