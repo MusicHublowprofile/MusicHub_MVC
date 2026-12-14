@@ -1,0 +1,21 @@
+@model MusicHub_MVC.ViewModels.CadastrarPlaylistViewModel
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Nova playlist";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+}
+@section Scripts {
+    <script src="~/js/usuarios.js" asp-append-version="true" defer></script>
+}
+<div class="playlists">
+    <header class="cabecalho-pagina"><div><h1>Nova playlist</h1><p class="texto-suave">Escolha um nome e, se quiser, uma capa.</p></div></header>
+    <form asp-action="Cadastrar" method="post" enctype="multipart/form-data" class="painel playlist-formulario">
+        <partial name="_Campos" model="Model" />
+        <div class="acoes">
+            <button type="submit" class="botao botao-primario">Criar playlist</button>
+            <a asp-action="Index" class="botao">Cancelar</a>
+        </div>
+    </form>
+</div>

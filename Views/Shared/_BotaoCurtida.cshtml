@@ -6,8 +6,8 @@
     <input type="hidden" name="idMusica" value="@Model.IdMusica" />
     <input type="hidden" name="curtida" value="@(Model.Curtida ? "false" : "true")" />
     <input type="hidden" name="retorno" value="@retorno" />
-    <button type="submit" class="botao botao-icone" aria-pressed="@(Model.Curtida ? "true" : "false")"
-            aria-label="@(Model.Curtida ? "Descurtir" : "Curtir") @Model.Nome">
-        <span aria-hidden="true">@(Model.Curtida ? "♥" : "♡")</span>
+    <button type="submit" class="musica-acao">
+        <span data-icone-curtida aria-hidden="true">@(Model.Curtida ? "♥" : "♡")</span>
+        <span data-texto-curtida>@(Model.Curtida ? "Remover das músicas curtidas" : "Adicionar às músicas curtidas")</span>
     </button>
 </form>

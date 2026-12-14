@@ -1,0 +1,44 @@
+@model MusicHub_MVC.ViewModels.EscolherPlaylistViewModel
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Adicionar à playlist";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+}
+<div class="playlists">
+    <header class="cabecalho-pagina">
+        <div><h1>Adicionar à playlist</h1><p class="texto-suave">@Model.Musica.Nome · @Model.Musica.IdArtistaNavigation.Nome</p></div>
+        <a class="botao" asp-controller="Home" asp-action="Musica" asp-route-id="@Model.Musica.IdMusica">Voltar à música</a>
+    </header>
+    @if (Model.Playlists.Count == 0)
+    {
+        <div class="painel playlist-vazio">
+            <h2>Crie uma playlist para adicionar esta música</h2>
+            <a asp-action="Cadastrar" class="botao botao-primario">Criar playlist</a>
+        </div>
+    }
+    else if (Model.Playlists.All(p => Model.JaAdicionada.Contains(p.IdPlaylist)))
+    {
+        <div class="painel playlist-vazio"><p>Esta música já está em todas as suas playlists.</p></div>
+    }
+    else
+    {
+        <form asp-action="Adicionar" method="post" class="painel playlist-formulario">
+            <input type="hidden" name="idMusica" value="@Model.Musica.IdMusica" />
+            <input type="hidden" name="viaCatalogo" value="true" />
+            <label class="playlist-campo">
+                <span>Playlist</span>
+                <select name="idPlaylist" required>
+                    <option value="">Escolha uma playlist</option>
+                    @foreach (var item in Model.Playlists)
+                    {
+                        var adicionada = Model.JaAdicionada.Contains(item.IdPlaylist);
+                        <option value="@item.IdPlaylist" disabled="@adicionada">@item.Nome@(adicionada ? " (já adicionada)" : "")</option>
+                    }
+                </select>
+            </label>
+            <div class="acoes"><button class="botao botao-primario" type="submit">Adicionar música</button></div>
+        </form>
+    }
+</div>

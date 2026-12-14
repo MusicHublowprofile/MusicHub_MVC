@@ -1,5 +1,6 @@
 @using Microsoft.AspNetCore.Mvc.Controllers
 @inject Microsoft.AspNetCore.Mvc.Infrastructure.IActionDescriptorCollectionProvider Acoes
+@inject MusicHub_MVC.Infraestrutura.AcessoCurtidas Acesso
 @{
     var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
     bool Existe(string controller, string action = "Index") => Acoes.ActionDescriptors.Items
@@ -7,7 +8,6 @@
     var sobre = controllerAtual == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Sobre";
     var inicio = controllerAtual == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
     var admin = User.IsInRole("Administrador");
-    var cliente = User.IsInRole("Cliente");
     var autenticado = User.Identity?.IsAuthenticated == true;
     var controllerInicio = autenticado ? "Home" : "Login";
     var acaoInicio = autenticado ? "Index" : "Cadastro";
@@ -22,10 +22,8 @@
         @if (autenticado)
         {
              <a class="nav-link" asp-controller="Perfil" asp-action="Index"><span class="nav-icone" aria-hidden="true">♙</span>Meu Perfil</a>
-            if (cliente && Existe("Playlist"))
-            { <a class="nav-link" asp-controller="Playlist" asp-action="Index"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</a> }
-            else { <span class="nav-link" aria-disabled="true"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</span> }
-            if (cliente)
+            <a class="nav-link" asp-controller="Playlist" asp-action="Index" aria-current="@(controllerAtual == "Playlist" ? "page" : null)"><span class="nav-icone" aria-hidden="true">≡</span>Minhas playlists</a>
+            if (await Acesso.PermitidoAsync(User))
             {
                 <a class="nav-link" asp-controller="Curtidas" asp-action="Index" aria-current="@(controllerAtual == "Curtidas" ? "page" : null)"><span class="nav-icone" aria-hidden="true">♡</span>Músicas curtidas</a>
             }

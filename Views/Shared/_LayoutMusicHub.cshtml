@@ -6,6 +6,7 @@
     <title>@ViewData["Title"] | MusicHub</title>
     <link rel="icon" href="~/imgs/musichub-visual/logo.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="~/css/musichub-visual.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/musica-acoes.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="app @(ViewData["ClasseBody"])">
@@ -15,9 +16,11 @@
         <partial name="_Header" />
         <main class="conteudo" id="conteudo" tabindex="-1">
             @RenderBody()
+            <div class="musica-feedback" data-status-musica role="status"></div>
             <partial name="_Footer" />
         </main>
     </div>
     @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/musica-acoes.js" asp-append-version="true" defer></script>
 </body>
 </html>

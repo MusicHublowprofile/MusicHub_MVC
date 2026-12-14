@@ -13,15 +13,9 @@
 @section Styles {
     <link rel="stylesheet" href="~/css/detalhes-catalogo.css" asp-append-version="true" />
 }
-@section Scripts {
-    @if (User.IsInRole("Cliente"))
-    {
-        <script src="~/js/curtidas.js" asp-append-version="true" defer></script>
-    }
-}
-
 <div class="catalogo-detalhe">
     <a href="@(Model.Retorno ?? Url.Action("Index"))" class="botao">Voltar</a>
+    <partial name="~/Views/Playlist/_Mensagens.cshtml" />
     <header class="destaque-detalhe">
         @if (capa is not null)
         {
@@ -43,14 +37,10 @@
                         Ver álbum: @musica.IdAlbumNavigation.Titulo
                     </a>
                 }
-                @if (User.IsInRole("Cliente"))
-                {
-                    <partial name="_BotaoCurtida" model="@(new BotaoCurtidaViewModel(musica.IdMusica, musica.Nome, Model.Curtida))" />
-                }
+                <partial name="_MenuAcoesMusica" model="@(new MenuAcoesMusicaViewModel(musica.IdMusica, musica.Nome, musica.IdAlbum, Model.Curtida))" />
             </div>
         </div>
     </header>
-    <p class="status" role="status" data-status-curtida></p>
     @if (musica.Duracao_msc is >= 0 || musica.Numero_faixa is > 0 || generos.Any()
         || !string.IsNullOrWhiteSpace(musica.Idioma) || !string.IsNullOrWhiteSpace(musica.Producao))
     {

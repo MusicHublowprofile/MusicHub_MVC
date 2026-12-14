@@ -11,7 +11,6 @@ public partial class Cliente
 
     public DateOnly? DataNascimento { get; set; }
 
-    public virtual ICollection<Favorito> Favorito { get; set; } = new List<Favorito>();
 
     public virtual Usuario IdClienteNavigation { get; set; } = null!;
 }

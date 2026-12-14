@@ -1,0 +1,68 @@
+@model IReadOnlyList<MusicHub_MVC.ViewModels.ResumoPlaylist>
+@using MusicHub_MVC.Infraestrutura
+@inject IWebHostEnvironment Ambiente
+@{
+    Layout = "_LayoutMusicHub";
+    ViewData["Title"] = "Minhas playlists";
+    string? busca = ViewBag.Busca;
+    int? quantidadeCurtidas = ViewBag.QuantidadeCurtidas;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/playlists.css" asp-append-version="true" />
+}
+
+<div class="playlists">
+    <header class="cabecalho-pagina">
+        <div><h1>Minhas playlists</h1><p class="texto-suave">Organize as músicas que você quer ouvir juntas.</p></div>
+        <a class="botao botao-primario" asp-action="Cadastrar">+ Nova playlist</a>
+    </header>
+    <partial name="_Mensagens" />
+    <form asp-action="Index" method="get" role="search" class="playlist-filtros">
+        <label class="playlist-campo"><span>Buscar playlist</span><input type="search" name="busca" value="@busca" placeholder="Nome da playlist" /></label>
+        <button class="botao" type="submit">Buscar</button>
+        @if (!string.IsNullOrEmpty(busca)) { <a asp-action="Index" class="botao">Limpar</a> }
+    </form>
+
+    @if (quantidadeCurtidas.HasValue || Model.Count > 0)
+    {
+        <div class="playlist-grade">
+            @if (quantidadeCurtidas is int quantidade)
+            {
+                <article class="playlist-card">
+                    <a asp-controller="Curtidas" asp-action="Index">
+                        <span class="playlist-capa playlist-capa-curtidas" aria-hidden="true">♥</span>
+                        <h2>Músicas curtidas</h2>
+                    </a>
+                    <p class="texto-suave" data-total-curtidas>@quantidade @(quantidade == 1 ? "música" : "músicas")</p>
+                </article>
+            }
+            @foreach (var item in Model)
+            {
+                <article class="playlist-card">
+                    <a asp-action="Detalhes" asp-route-id="@item.IdPlaylist">
+                        <partial name="_Capa" model="@FotosCatalogo.Disponivel(Ambiente, item.Capa)" />
+                        <h2>@item.Nome</h2>
+                    </a>
+                    <p class="texto-suave">@item.Quantidade @(item.Quantidade == 1 ? "música" : "músicas")</p>
+                </article>
+            }
+        </div>
+    }
+    @if (Model.Count == 0)
+    {
+        <div class="painel playlist-vazio">
+            @if (string.IsNullOrEmpty(busca))
+            {
+                <span class="playlist-vazio-icone" aria-hidden="true">♫</span>
+                <h2>Você ainda não criou playlists</h2>
+                <p class="texto-suave">Crie sua primeira playlist e reúna as suas músicas favoritas.</p>
+                <a asp-action="Cadastrar" class="botao botao-primario">Criar playlist</a>
+            }
+            else
+            {
+                <h2>Nenhuma playlist pessoal encontrada</h2>
+                <p class="texto-suave">Tente buscar por outro nome.</p>
+            }
+        </div>
+    }
+</div>

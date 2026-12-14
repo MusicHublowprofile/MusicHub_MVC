@@ -1,0 +1,54 @@
+@model MusicHub_MVC.ViewModels.MenuAcoesMusicaViewModel
+@using MusicHub_MVC.Infraestrutura
+@using MusicHub_MVC.ViewModels
+@inject AcessoCurtidas Acesso
+@{
+    var idMenu = $"acoes-{Model.IdMusica}-{Guid.NewGuid():N}";
+    var retorno = $"{Context.Request.PathBase}{Context.Request.Path}{Context.Request.QueryString}";
+    var acao = ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
+        ? ViewContext.RouteData.Values["action"]?.ToString() : null;
+    var retornoDetalhe = Context.Request.Query["retorno"].ToString();
+    if (!Url.IsLocalUrl(retornoDetalhe)) retornoDetalhe = null;
+}
+<div class="musica-acoes" data-musica="@Model.IdMusica">
+    <button type="button" class="musica-acoes-botao" popovertarget="@idMenu"
+            aria-label="Mais ações para @Model.Nome"><span aria-hidden="true">⋯</span></button>
+    <div id="@idMenu" class="musica-acoes-menu" popover="auto" aria-label="Ações para @Model.Nome">
+        @if (await Acesso.PermitidoAsync(User))
+        {
+            <partial name="_BotaoCurtida" model="@(new BotaoCurtidaViewModel(Model.IdMusica, Model.Nome, Model.Curtida))" />
+        }
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a class="musica-acao" data-escolher-playlist asp-controller="Playlist" asp-action="Escolher" asp-route-id="@Model.IdMusica">
+                <span aria-hidden="true">＋</span>Adicionar à playlist
+            </a>
+            <div class="musica-escolha" data-opcoes-playlist hidden>
+                <form asp-controller="Playlist" asp-action="Adicionar" method="post" data-adicionar-playlist hidden>
+                    <input type="hidden" name="idMusica" value="@Model.IdMusica" />
+                    <label for="@($"{idMenu}-playlist")">Playlist</label>
+                    <select id="@($"{idMenu}-playlist")" name="idPlaylist" required></select>
+                    <button class="botao botao-menor botao-primario" type="submit">Adicionar música</button>
+                </form>
+                <a class="musica-acao" asp-controller="Playlist" asp-action="Cadastrar" data-nova-playlist hidden>+ Nova playlist</a>
+                <p data-status-opcoes role="status"></p>
+            </div>
+        }
+        <a class="musica-acao" asp-controller="Home" asp-action="Musica" asp-route-id="@Model.IdMusica" asp-route-retorno="@(acao == "Musica" ? retornoDetalhe : retorno)">
+            <span aria-hidden="true">ⓘ</span>Ver informações da música
+        </a>
+        @if (Model.IdAlbum is not null)
+        {
+            <a class="musica-acao" asp-controller="Home" asp-action="Album" asp-route-id="@Model.IdAlbum" asp-route-retorno="@(acao == "Album" ? retornoDetalhe : retorno)">
+                <span aria-hidden="true">▣</span>Ir para o álbum
+            </a>
+        }
+        @if (Model.IdPlaylist is int playlist)
+        {
+            <form asp-controller="Playlist" asp-action="RemoverMusica" asp-route-id="@playlist" method="post" data-remover-playlist>
+                <input type="hidden" name="idMusica" value="@Model.IdMusica" />
+                <button type="submit" class="musica-acao"><span aria-hidden="true">−</span>Remover desta playlist</button>
+            </form>
+        }
+    </div>
+</div>
