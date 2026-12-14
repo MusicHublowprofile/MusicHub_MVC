@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MusicHub_MVC.Data;
+using MusicHub_MVC.Infraestrutura;
 using MusicHub_MVC.Models;
 using MusicHub_MVC.ViewModels;
 
@@ -14,6 +15,7 @@ public class UsuarioController : Controller
 {
     private readonly AppDbContext _context;
     private readonly IWebHostEnvironment _environment;
+    private readonly FotosCatalogo _fotos;
     private readonly IPasswordHasher<Usuario> _passwordHasher;
 
     public UsuarioController(AppDbContext context, IWebHostEnvironment environment,
@@ -21,6 +23,7 @@ public class UsuarioController : Controller
     {
         _context = context;
         _environment = environment;
+        _fotos = new FotosCatalogo(environment, "imgs/usuarios/");
         _passwordHasher = passwordHasher;
     }
 
@@ -80,8 +83,6 @@ public class UsuarioController : Controller
         if (model.TipoUsuario == "Administrador")
             ValidarNomeAdministrador(model.NomeUsuario);
         if (!ModelState.IsValid) return View(model);
-        await ValidarFoto(model.Foto);
-        if (!ModelState.IsValid) return View(model);
 
         if (await _context.Usuario.AnyAsync(u => u.Email == (model.Email ?? string.Empty).Trim()))
             ModelState.AddModelError("Email", "Este e-mail já está cadastrado.");
@@ -105,24 +106,19 @@ public class UsuarioController : Controller
             usuario.Administrador = new Administrador { IdAdministradorNavigation = usuario,
                 Nome = nomeUsuario };
 
-        string? novaFoto = null;
+        var novaFoto = await _fotos.Receber(model.Foto, ModelState);
+        if (!ModelState.IsValid) return View(model);
+
         try
         {
-            novaFoto = await SalvarFoto(model.Foto);
-            usuario.CaminhoFoto = novaFoto;
+            usuario.CaminhoFoto = novaFoto == null ? null : "/" + novaFoto;
             _context.Usuario.Add(usuario);
             await _context.SaveChangesAsync();
         }
         catch (DbUpdateException)
         {
-            RemoverFoto(novaFoto);
+            _fotos.Remover(novaFoto);
             ModelState.AddModelError("", "Não foi possível salvar o usuário. Confira os dados e tente novamente.");
-            return View(model);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            RemoverFoto(novaFoto);
-            ModelState.AddModelError("Foto", "Não foi possível salvar a imagem.");
             return View(model);
         }
         TempData["Sucesso"] = "Usuário cadastrado com sucesso.";
@@ -159,8 +155,6 @@ public class UsuarioController : Controller
 
         ValidarPerfil(perfil, model.NomeUsuario, model.DataNascimento);
         if (!ModelState.IsValid) return View(model);
-        await ValidarFoto(model.Foto);
-        if (!ModelState.IsValid) return View(model);
         if (await _context.Usuario.AnyAsync(u => u.Email == (model.Email ?? string.Empty).Trim() && u.IdUsuario != id))
             ModelState.AddModelError("Email", "Este e-mail já está cadastrado.");
         if (!ModelState.IsValid) return View(model);
@@ -177,26 +171,21 @@ public class UsuarioController : Controller
         if (usuario.Administrador != null) usuario.Administrador.Nome = usuario.NomeUsuario;
 
         string? fotoAnterior = usuario.CaminhoFoto;
-        string? novaFoto = null;
+        var novaFoto = await _fotos.Receber(model.Foto, ModelState);
+        if (!ModelState.IsValid) return View(model);
+
         try
         {
-            novaFoto = await SalvarFoto(model.Foto);
-            if (novaFoto != null) usuario.CaminhoFoto = novaFoto;
+            if (novaFoto != null) usuario.CaminhoFoto = "/" + novaFoto;
             await _context.SaveChangesAsync();
         }
         catch (DbUpdateException)
         {
-            RemoverFoto(novaFoto);
+            _fotos.Remover(novaFoto);
             ModelState.AddModelError("", "Não foi possível salvar as alterações.");
             return View(model);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            RemoverFoto(novaFoto);
-            ModelState.AddModelError("Foto", "Não foi possível salvar a imagem.");
-            return View(model);
-        }
-        if (novaFoto != null) RemoverFoto(fotoAnterior);
+        if (novaFoto != null) _fotos.Remover(fotoAnterior?.TrimStart('/'));
         TempData["Sucesso"] = "Usuário atualizado com sucesso.";
         return RedirectToAction(nameof(Index));
     }
@@ -274,58 +263,5 @@ public class UsuarioController : Controller
 
         var arquivo = _environment.WebRootFileProvider.GetFileInfo(caminho.TrimStart('~', '/'));
         return arquivo.Exists && !arquivo.IsDirectory ? caminho : null;
-    }
-
-    private async Task ValidarFoto(IFormFile? foto)
-    {
-        if (foto == null) return;
-        var extensao = Path.GetExtension(foto.FileName).ToLowerInvariant();
-        if (foto.Length < 12 || foto.Length > 5 * 1024 * 1024)
-        {
-            ModelState.AddModelError("Foto", "Envie uma imagem válida de até 5 MB.");
-            return;
-        }
-        byte[] bytes = new byte[12];
-        using var stream = foto.OpenReadStream();
-        await stream.ReadExactlyAsync(bytes);
-        bool valida = extensao switch
-        {
-            ".jpg" or ".jpeg" => bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF,
-            ".png" => bytes.Take(8).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }),
-            ".webp" => bytes.Take(4).SequenceEqual("RIFF"u8.ToArray()) && bytes.Skip(8).Take(4).SequenceEqual("WEBP"u8.ToArray()),
-            _ => false
-        };
-        if (!valida) ModelState.AddModelError("Foto", "Selecione uma imagem JPG, PNG ou WebP válida.");
-    }
-
-    private async Task<string?> SalvarFoto(IFormFile? foto)
-    {
-        if (foto == null) return null;
-        var pasta = Path.Combine(_environment.WebRootPath, "imgs", "usuarios");
-        Directory.CreateDirectory(pasta);
-        var nome = Guid.NewGuid().ToString("N") + Path.GetExtension(foto.FileName).ToLowerInvariant();
-        var caminho = Path.Combine(pasta, nome);
-        try
-        {
-            using var stream = new FileStream(caminho, FileMode.CreateNew);
-            await foto.CopyToAsync(stream);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            RemoverFoto("/imgs/usuarios/" + nome);
-            throw;
-        }
-        return "/imgs/usuarios/" + nome;
-    }
-
-    private void RemoverFoto(string? caminho)
-    {
-        const string prefixo = "/imgs/usuarios/";
-        if (caminho == null || !caminho.StartsWith(prefixo, StringComparison.Ordinal)) return;
-        var nome = caminho[prefixo.Length..];
-        if (nome != Path.GetFileName(nome) || !Guid.TryParseExact(Path.GetFileNameWithoutExtension(nome), "N", out _)) return;
-        try { System.IO.File.Delete(Path.Combine(_environment.WebRootPath, "imgs", "usuarios", nome)); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
     }
 }
