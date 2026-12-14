@@ -69,6 +69,11 @@ namespace MusicHub_MVC.Controllers
             }
 
             nomeGenero = nomeGenero.Trim();
+            if (nomeGenero.Length > 100)
+            {
+                TempData["ErroGenero"] = "Use até 100 caracteres no nome do gênero.";
+                return RedirectToAction(nameof(Index));
+            }
 
             bool generoExiste = await _context.Genero
                 .AnyAsync(g => g.Nome == nomeGenero);

@@ -21,8 +21,10 @@ namespace MusicHub_MVC.ViewModels
         
         public int? IdAlbum { get; set; }
 
+        [Range(1, int.MaxValue, ErrorMessage = "O número da faixa deve ser maior que zero.")]
         public int? Numero_faixa { get; set; }
 
+        [Range(1, int.MaxValue, ErrorMessage = "A duração deve ser maior que zero.")]
         public int? Duracao_msc { get; set; }
 
         [StringLength(100)]

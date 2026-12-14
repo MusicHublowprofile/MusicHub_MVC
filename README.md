@@ -10,10 +10,11 @@ O MusicHub nasceu da ideia de reunir músicas, artistas e álbuns em um só luga
 - Criar uma conta com nome de usuário, e-mail e senha. Entrar com e-mail e senha.
 - Navegar pelo catálogo de artistas e abrir a página de cada um para ver suas músicas.
 
-**Quem é cliente também pode:**
+**Clientes e administradores autenticados podem:**
 - Ver a página inicial com artistas em destaque, álbuns e músicas recentes, e buscar por qualquer um deles.
-- Curtir e descurtir músicas, e acompanhar tudo na página de curtidas.
-- Editar o próprio perfil: nome de usuário, e-mail, senha, celular, data de nascimento e foto.
+- Criar playlists pessoais e adicionar faixas pelo menu de três pontinhos.
+- Curtir e descurtir músicas, e acompanhar a playlist automática **Músicas curtidas**. O acesso às curtidas como administrador requer a chave de `Favorito` apontando para `Usuario`.
+- Editar o próprio perfil. Clientes também podem informar celular e data de nascimento.
 
 **Quem é administrador também pode:**
 - Cadastrar, editar e excluir artistas, álbuns e músicas (com capas e gêneros).
@@ -50,7 +51,7 @@ Você vai precisar de:
 2. Crie o seu arquivo `.env` a partir do modelo:
 
    ```bash
-   cp .env.example .env
+   Copy-Item .env.example .env
    ```
 
 3. Abra o `.env` e preencha com os dados do seu banco (a próxima seção explica como).
@@ -96,8 +97,8 @@ MUSICHUB_ADMIN_CODE="escolha-um-codigo-forte"
 1. Ao abrir o site, você cai na tela de **cadastro**.
 2. Crie uma conta de **cliente**. Para ser **administrador**, marque essa opção e informe o código definido em `MUSICHUB_ADMIN_CODE`.
 3. Faça login com seu e-mail e senha.
-4. Como cliente, é só explorar: buscar músicas e artistas, curtir faixas e ajustar seu perfil.
-5. Como administrador, o menu leva você direto para o cadastro de artistas, álbuns, músicas e gêneros, e para a gestão de usuários.
+4. Use a Home para explorar o catálogo, curtir faixas e montar playlists.
+5. Com a conta de administrador, use também o menu de gestão do catálogo e dos usuários.
 
 ## Banco de dados
 
@@ -106,10 +107,10 @@ Aqui usamos a abordagem **database-first**: o `AppDbContext` conversa com um ban
 - `Usuario`, que se divide em `Cliente` e `Administrador` (cada usuário é um ou outro)
 - `Artista`, `Album` e `Musica`
 - `Genero` e `Musica_Genero`, que liga músicas a gêneros
-- `Favorito`, com as curtidas dos clientes (uma por cliente e música)
-- `Playlist` e `Playlist_Musica`, que já existem no banco, mas ainda não têm telas
+- `Favorito`, com uma curtida por usuário e música. No banco atualizado, a coluna física `IdCliente` referencia `Usuario.IdUsuario`.
+- `Playlist` e `Playlist_Musica`, que armazenam as listas pessoais e suas faixas. `Playlist.IdUsuario` referencia `Usuario.IdUsuario`.
 
-O CRUD de músicas recalcula a quantidade e a duração dos álbuns na mesma transação da música. Publique essa versão antes de remover o gatilho antigo de álbuns. Depois de importar faixas ou vínculos manualmente pelo SSMS, execute na pasta do projeto:
+O C# mantém os totais de álbuns e playlists. Para rodar esta versão em um banco antigo, use a atualização estrutural de playlists e curtidas, que também remove os dois gatilhos antigos. O Git não transfere essas mudanças no SQL Server. Após importar faixas ou vínculos pelo SSMS, execute na pasta do projeto:
 
 ```powershell
 dotnet run -- --recalcular-totais
@@ -117,13 +118,13 @@ dotnet run -- --recalcular-totais
 
 O comando usa a conexão do .env, calcula os totais no C# e encerra. Execute depois de salvar a carga manual no banco.
 
-O mapeamento de playlists usa `Playlist.IdUsuario`, que referencia `Usuario`. O gatilho de playlists nos bancos existentes deve permanecer até que o módulo seja integrado com a atualização da quantidade no C# e os testes de autorização sejam concluídos.
+Se a carga de demonstração contiver senhas sem hash, crie as contas da apresentação pelo formulário de cadastro.
 
 ## Como o projeto está organizado
 
 ```
 MusicHub_MVC/
-├── Controllers/       # Recebem as requisições (Login, Home, Musicas, Album, Artista, Usuario, Perfil, Curtidas)
+├── Controllers/       # Recebem as requisições de autenticação, catálogo, playlists e administração
 ├── Models/            # Entidades do banco
 ├── ViewModels/        # Dados que trafegam entre as telas e os controllers
 ├── Views/             # Páginas Razor (.cshtml) e layouts compartilhados
@@ -139,7 +140,7 @@ MusicHub_MVC/
 
 Alguns cuidados que tomamos no projeto:
 
-- As senhas são guardadas com hash, nunca em texto puro.
+- A aplicação grava senhas com hash e rejeita senhas de carga legada sem hash.
 - O login usa cookie `HttpOnly` que expira em 8 horas, e o sistema confere no banco se o usuário continua válido a cada requisição.
 - Cada tela respeita o perfil de quem está logado (cliente ou administrador).
 - Os formulários têm proteção contra CSRF.
